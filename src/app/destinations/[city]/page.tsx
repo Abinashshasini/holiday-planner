@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { popularCitiesData } from "@/utils";
+import { popularCitiesData, type PopularCity } from "@/utils";
 import { getAllPackages, type SanityPackage } from "@/sanity/queries";
 import DestinationDetailsClient from "./DestinationDetailsClient";
 import Link from "next/link";
@@ -27,7 +27,7 @@ export async function generateMetadata({
 
   const topAttractions = cityInfo.attractions
     ?.slice(0, 2)
-    .map((a: any) => a.name)
+    .map((a) => a.name)
     .join(" & ");
   const bestTimeSummary =
     cityInfo.bestTimeToVisit?.split(".")[0]?.split(",")[0] ?? "";
@@ -79,7 +79,7 @@ export async function generateMetadata({
   };
 }
 
-function DestinationJsonLd({ cityInfo }: { cityInfo: any }) {
+function DestinationJsonLd({ cityInfo }: { cityInfo: PopularCity }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "TouristDestination",
@@ -96,7 +96,7 @@ function DestinationJsonLd({ cityInfo }: { cityInfo: any }) {
       containedInPlace: { "@type": "Country", name: "India" },
     },
     includesAttraction:
-      cityInfo.attractions?.map((attr: any) => ({
+      cityInfo.attractions?.map((attr) => ({
         "@type": "TouristAttraction",
         name: attr.name,
         description: attr.desc,

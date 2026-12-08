@@ -145,7 +145,7 @@ const CarBookingClient = () => {
           whileInView="show"
           viewport={{ once: true, margin: "0px" }}
         >
-          {features.map(({ icon: Icon, title, desc }, i) => (
+          {features.map(({ icon: Icon, title, desc }) => (
             <motion.div
               variants={fadeUp}
               key={title}

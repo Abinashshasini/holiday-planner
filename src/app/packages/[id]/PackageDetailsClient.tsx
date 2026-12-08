@@ -64,7 +64,7 @@ export default function PackageDetailsClient({
   pkg,
   relatedPackages = [],
 }: {
-  pkg: any;
+  pkg: SanityPackage;
   relatedPackages?: SanityPackage[];
 }) {
   const { handleRedirectTheUserToWhatsApp } = useWhatsApp();

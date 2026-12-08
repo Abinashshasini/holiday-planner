@@ -12,7 +12,8 @@ export default function ConditionalShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isStudio = pathname.startsWith("/studio");
+  // The Sanity Studio and the CRM have their own layouts, so hide the site shell there.
+  const isStudio = pathname.startsWith("/studio") || pathname.startsWith("/admin");
 
   return (
     <div className="flex min-h-screen flex-col">

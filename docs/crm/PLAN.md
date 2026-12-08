@@ -24,12 +24,10 @@ add a one-line note under it when done.
 
 ## Where things stand (branch `devOne`, 8 Dec 2026)
 
-- `devOne` starts from `main`: backend first. The CRM screens (shadcn, demo data) and the T00 repo clean-up
-  (npm only, ESLint flat config, Vitest) are on branch `devTwo`; bring them in before Step 5
-  (`git merge devTwo` or cherry-pick), then delete the stubs
-  `src/components/admin/{ui.tsx,AdminShell.tsx,LeadCard.tsx,LeadDetail.tsx}`.
-- Step 0 done: Supabase dev + prod projects and other keys created.
-- Step 1 done (see notes under the tasks).
+- Done: T00 repo clean-up (npm only, ESLint flat config, Vitest) and the CRM UI on demo data (merged from `devTwo`):
+  screens in `src/app/admin/**`, shadcn components in `src/components/admin/ui/**`, theme in `src/styles/crm-theme.css`.
+- Done: Step 0 (accounts and keys) and Step 1 (database: schema, migrations, seed applied to the dev project).
+- To clean up: delete the empty stubs `src/components/admin/{ui.tsx,AdminShell.tsx,LeadCard.tsx,LeadDetail.tsx}`.
 - Website facts still true: four different phone numbers hard-coded in ~25 places; `/api/leads` saves to Sanity
   and drops `tripType`, `groupSize`, `preferredDate`; no GTM, Google tag or Meta Pixel installed.
 
@@ -108,7 +106,7 @@ Done when: every key is in `.env.local` and Vercel, and `.env.example` lists the
 - [x] **1.3** `drizzle/0000_init.sql` (tables) + `drizzle/0001_rls_and_auth.sql` (RLS on all tables, `profiles.id` → `auth.users.id`).
   Verified on a throwaway Postgres: both apply, RLS on for all 10 tables, all checks reject bad rows, cascades work.
 - [x] **1.4** `scripts/seed.ts` + `scripts/seed-data.ts`: settings row + 3 starter playbooks (13 items). Safe to run repeatedly.
-- [ ] **1.5** You: `npm run db:migrate` then `npm run db:seed` against the Supabase dev project; confirm in the table editor.
+- [x] **1.5** Migrations and seed applied to the Supabase dev project.
 
 Done when: tables exist in the dev project and the seed runs twice without duplicating rows.
 
@@ -207,8 +205,8 @@ Done when: events show in Meta Events Manager → Test events; the digest arrive
 | `DATABASE_URL` | App queries (Supabase transaction pooler, port 6543) |
 | `DATABASE_URL_MIGRATIONS` | `drizzle-kit migrate` (Supabase session pooler, port 5432) |
 | `SUPABASE_DB_URL` | Backups (direct connection) — GitHub secret only |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase Auth sessions (safe: RLS blocks all tables) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Invites and admin auth calls (server only) |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase Auth sessions (publishable key, safe in the browser: RLS blocks all tables) |
+| `SUPABASE_SECRET_KEY` | Invites and admin auth calls (secret key, server only) |
 | `META_APP_SECRET`, `META_VERIFY_TOKEN`, `META_SYSTEM_USER_TOKEN` | Lead webhook |
 | `META_DATASET_ID`, `META_CAPI_TOKEN`, `META_TEST_EVENT_CODE` | Conversions API |
 | `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_GTM_ID` | Browser tracking |

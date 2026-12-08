@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import ConditionalShell from "@/components/ConditionalShell";
 import { Oswald, Outfit, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
 const oswald = Oswald({
   subsets: ["latin"],
@@ -19,6 +20,15 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-mono",
+});
+
+// Font for the CRM (/admin) only. Not preloaded, so public pages don't download it.
+const geist = localFont({
+  src: "./fonts/GeistVF.woff",
+  variable: "--font-crm",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
 });
 
 const SITE_URL = "https://www.holidayplanner.agency";
@@ -191,7 +201,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${oswald.variable} ${outfit.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      className={`${oswald.variable} ${outfit.variable} ${jetbrainsMono.variable} ${geist.variable} scroll-smooth`}
     >
       <head>
         {/* Mark document JS-ready before first paint so Framer Motion

@@ -5,12 +5,6 @@ This repo is the Holiday Planner website (https://www.holidayplanner.agency) and
 - CRM plan: `docs/crm/PLAN.md` (Steps 0–8). Work on ONE step or numbered task at a time, in order.
 - `PROJECT-SUMMARY.md` is partly out of date (it says "no Tailwind"; the site uses Tailwind v4). Trust the code.
 
-## Branch note (`devOne`)
-
-- `devOne` is backend-first and starts from `main`. The CRM screens and the T00 clean-up live on `devTwo`.
-- Until T00 is merged: `npm run lint` is broken (Next.js 16 removed `next lint`) and there is no test runner. Run `npm run typecheck` and the db scripts instead.
-- Use npm only, even though `yarn.lock` still exists on this branch.
-
 ## Database
 
 - Schema: `src/lib/db/schema.ts`. App code imports `db` from `@/lib/db` (server only). Scripts use `createDb()` from `src/lib/db/client.ts`.
@@ -37,7 +31,7 @@ This repo is the Holiday Planner website (https://www.holidayplanner.agency) and
 - The public site shell (navbar, footer, floating WhatsApp and Call buttons) is `src/components/ConditionalShell.tsx`. Admin pages must not show it.
 - All site WhatsApp buttons go through `src/hooks/useWhatsApp.ts`, but a few components build `wa.me` / `tel:` links themselves. Business numbers must come from one place (see T01).
 
-## CRM UI (on branch `devTwo`, merged before Step 5)
+## CRM UI (built, running on demo data)
 
 - Screens: `src/app/admin/**`. Shared CRM components: `src/components/admin/*.tsx`.
 - shadcn/ui (new-york, Tailwind v4) lives in `src/components/admin/ui/**`; `components.json` points there, so `npx shadcn@latest add <name>` installs into that folder. Don't put shadcn components in `src/components/ui/` (that folder is the public site's).

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, Variants } from "framer-motion";
 import {
   FaWhatsapp,
@@ -224,13 +225,12 @@ const Footer: React.FC = () => {
             {/* UPI QR Code */}
             <div className="mt-4 rounded-[12px] border border-white/8 bg-white/5 p-4 text-center">
               <div className="mx-auto mb-3 w-[140px] overflow-hidden rounded-lg border-2 border-gold-400/30">
-                <img
+                <Image
                   src="https://res.cloudinary.com/dcudnuu04/image/upload/v1775927838/Screenshot_2026-04-11_224442_jnkvnl.png"
                   alt="UPI QR Code — Scan to Pay Holiday Planner"
                   width={140}
                   height={140}
-                  className="block w-full"
-                  loading="lazy"
+                  className="block w-full h-auto"
                 />
               </div>
               <p className="text-[0.78rem] font-semibold text-white/70">
