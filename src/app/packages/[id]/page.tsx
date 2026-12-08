@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { getPackageBySlug, getAllPackages } from "@/sanity/queries";
+import {
+  getPackageBySlug,
+  getAllPackages,
+  type SanityPackage,
+} from "@/sanity/queries";
 import PackageDetailsClient from "./PackageDetailsClient";
 
 export async function generateStaticParams() {
@@ -27,7 +31,7 @@ export async function generateMetadata({
     return { title: "Package Not Found" };
   }
 
-  const slug = "slug" in pkg ? pkg.slug.current : String((pkg as any).id);
+  const slug = pkg.slug.current;
   const baseDesc = pkg.overview
     ? pkg.overview.slice(0, 95).trimEnd().replace(/\.$/, "")
     : `Explore ${pkg.title} in ${pkg.location}`;
@@ -77,7 +81,7 @@ export async function generateMetadata({
   };
 }
 
-function PackageJsonLd({ pkg }: { pkg: any }) {
+function PackageJsonLd({ pkg }: { pkg: SanityPackage }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",

@@ -16,6 +16,7 @@ import useWhatsApp from "@/hooks/useWhatsApp";
 import type { SanityPackage } from "@/sanity/queries";
 import Image from "next/image";
 import { blogPosts } from "@/utils/blogPosts";
+import type { PopularCity } from "@/utils";
 
 const staggerVariants = {
   hidden: { opacity: 0 },
@@ -31,7 +32,7 @@ export default function DestinationDetailsClient({
   cityInfo,
   relatedPackages,
 }: {
-  cityInfo: any;
+  cityInfo: PopularCity;
   relatedPackages: SanityPackage[];
 }) {
   const { handleRedirectTheUserToWhatsApp } = useWhatsApp();
@@ -187,7 +188,7 @@ export default function DestinationDetailsClient({
                 whileInView="show"
                 viewport={{ once: true, margin: "-50px" }}
               >
-                {cityInfo.attractions.map((attr: any, index: number) => (
+                {cityInfo.attractions.map((attr, index) => (
                   <motion.div
                     key={index}
                     className="group relative overflow-hidden rounded-3xl border border-gray-100 bg-white p-8 shadow-[var(--shadow-card-rest)] transition-all duration-500 hover:shadow-[var(--shadow-card-float)]"

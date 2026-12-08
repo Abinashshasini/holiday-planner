@@ -12,7 +12,7 @@ A full-featured travel agency website for **Holiday Planner**, a Bhubaneswar-bas
 | --------- | -------------------------------------------------- |
 | Framework | Next.js 16.1.6 (App Router)                        |
 | Language  | TypeScript + React 19                              |
-| Styling   | SCSS Modules + CSS Custom Properties (no Tailwind) |
+| Styling   | Tailwind CSS v4 (CSS-first `@theme` in `src/app/globals.css`) |
 | Animation | Framer Motion v12                                  |
 | CMS       | Sanity v5 (headless)                               |
 | Fonts     | Inter, Outfit, JetBrains Mono (Google Fonts)       |
@@ -186,6 +186,6 @@ User fills RFQ / Contact form
 | Location         | Bhubaneswar, Odisha, India     |
 | Phone / WhatsApp | +91 79780 65576                |
 | Email            | holidayplannertravel@gmail.com |
-| Website          | https://www.holidayplanner.in  |
+| Website          | https://www.holidayplanner.agency |
 | Established      | 2016                           |
 | Rating           | 4.8★ Google (500+ travelers)   |

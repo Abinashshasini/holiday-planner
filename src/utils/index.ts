@@ -9,6 +9,7 @@ import {
 } from "react-icons/fa";
 import { RiCustomerService2Line } from "react-icons/ri";
 import { PiPersonArmsSpread } from "react-icons/pi";
+import type { TServiceDetails } from "./types";
 
 const LogoImage =
   "https://res.cloudinary.com/dcudnuu04/image/upload/v1773411036/logo.5df95dcd_btfbqr.svg";
@@ -828,7 +829,7 @@ const serviceDetailsData = {
       },
     ],
   },
-};
+} satisfies Record<string, TServiceDetails>;
 
 /** Static fallback package list — kept as empty array since Sanity is now the
  * source of truth. The explicit type satisfies all (typeof ourPackagesData)[number]
@@ -847,6 +848,8 @@ export const ourPackagesData: {
   excluded: string[];
   itinerary: { day: number; title: string; description: string }[];
 }[] = [];
+
+export type PopularCity = (typeof popularCitiesData)[number];
 
 export {
   LogoImage,

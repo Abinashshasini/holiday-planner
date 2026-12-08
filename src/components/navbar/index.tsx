@@ -20,6 +20,7 @@ const Navbar: React.FC = () => {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPathname, setMenuPathname] = useState(pathname);
   const isHomePage = pathname === "/";
   const { handleRedirectTheUserToWhatsApp } = useWhatsApp();
 
@@ -29,9 +30,12 @@ const Navbar: React.FC = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
+  // Close the mobile menu when the route changes (adjusting state during render,
+  // as React recommends, instead of a setState inside an effect).
+  if (menuPathname !== pathname) {
+    setMenuPathname(pathname);
     setMenuOpen(false);
-  }, [pathname]);
+  }
 
   const shouldBeSolid = scrolled || !isHomePage;
 

@@ -12,6 +12,7 @@ const RFQCard = dynamic(() => import("@/components/rfq-card"));
 const WhyChooseUs = dynamic(() => import("@/components/why-choose"));
 const GetInTouch = dynamic(() => import("@/components/get-in-touch"));
 import useWhatsApp from "@/hooks/useWhatsApp";
+import type { TServiceDetails } from "@/utils/types";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -23,13 +24,13 @@ const containerVariants: Variants = {
   show: { opacity: 1, transition: { staggerChildren: 0.08 } },
 };
 
-const ServiceDetailsClient = ({ data }: { data: any }) => {
+const ServiceDetailsClient = ({ data }: { data: TServiceDetails }) => {
   const { handleRedirectTheUserToWhatsApp } = useWhatsApp();
 
   // Gather all unique row labels from the first car entry
   const rowLabels: string[] =
     data.type === "table" && data.tData?.length
-      ? data.tData[0].data.map((d: any) => d.info)
+      ? data.tData[0].data.map((d) => d.info)
       : [];
 
   return (
@@ -93,7 +94,7 @@ const ServiceDetailsClient = ({ data }: { data: any }) => {
                       <th className="py-5 px-6 text-left text-xs font-extrabold uppercase tracking-wider text-text-muted whitespace-nowrap w-[200px] min-w-[160px]">
                         Package / Rate
                       </th>
-                      {data.tData.map((car: any) => (
+                      {data.tData.map((car) => (
                         <th
                           key={car.id}
                           className="py-5 px-6 text-center text-sm font-extrabold text-text-primary whitespace-nowrap border-l border-gray-200"
@@ -114,7 +115,7 @@ const ServiceDetailsClient = ({ data }: { data: any }) => {
                         <td className="py-4 px-6 text-sm font-bold text-text-secondary whitespace-nowrap border-r border-gray-200">
                           {label}
                         </td>
-                        {data.tData.map((car: any) => (
+                        {data.tData.map((car) => (
                           <td
                             key={car.id}
                             className="py-4 px-6 text-center text-base font-extrabold text-text-primary border-l border-gray-200 whitespace-nowrap"
@@ -129,7 +130,7 @@ const ServiceDetailsClient = ({ data }: { data: any }) => {
                       <td className="py-4 px-6 text-sm font-bold text-text-secondary whitespace-nowrap border-r border-gray-200">
                         Book
                       </td>
-                      {data.tData.map((car: any) => (
+                      {data.tData.map((car) => (
                         <td
                           key={car.id}
                           className="py-4 px-5 text-center border-l border-gray-200"
@@ -187,7 +188,7 @@ const ServiceDetailsClient = ({ data }: { data: any }) => {
                 whileInView="show"
                 viewport={{ once: true }}
               >
-                {data.imageData?.map((element: any, idx: number) => (
+                {data.imageData?.map((element, idx) => (
                   <motion.div
                     key={`${element.id}-${idx}`}
                     variants={fadeUp}

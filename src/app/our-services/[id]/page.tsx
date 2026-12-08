@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { serviceDetailsData } from "@/utils";
+import type { TServiceDetails } from "@/utils/types";
 import ServiceDetailsClient from "./ServiceDetailsClient";
 
 export function generateStaticParams() {
@@ -46,7 +47,7 @@ export async function generateMetadata({
   const resolvedParams = await params;
   const id = resolvedParams.id;
 
-  let data: any;
+  let data: TServiceDetails | undefined;
   if (id === "car-rental-and-booking") data = serviceDetailsData.carRental;
   else if (id === "luxury-car-wedding-car") data = serviceDetailsData.luxuryCar;
   else if (id === "tempo-traveler-booking")
@@ -76,7 +77,7 @@ export async function generateMetadata({
   };
 }
 
-function ServiceJsonLd({ data, id }: { data: any; id: string }) {
+function ServiceJsonLd({ data, id }: { data: TServiceDetails; id: string }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -112,7 +113,7 @@ export default async function OurServicesPage({
   const resolvedParams = await params;
   const id = resolvedParams.id;
 
-  let data: any;
+  let data: TServiceDetails | undefined;
   if (id === "car-rental-and-booking") data = serviceDetailsData.carRental;
   else if (id === "luxury-car-wedding-car") data = serviceDetailsData.luxuryCar;
   else if (id === "tempo-traveler-booking")

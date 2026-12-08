@@ -37,10 +37,11 @@ export async function POST(req: NextRequest) {
       status: "new",
     });
     console.log("Sanity response:", response);
-  } catch (err: any) {
-    console.error("[/api/leads] Sanity write failed:", err?.message ?? err);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Sanity write failed";
+    console.error("[/api/leads] Sanity write failed:", message);
     return NextResponse.json(
-      { error: err?.message ?? "Sanity write failed" },
+      { error: message },
       { status: 500 },
     );
   }

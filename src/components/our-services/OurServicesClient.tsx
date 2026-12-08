@@ -14,7 +14,6 @@ import {
   FaBusAlt,
   FaCaravan,
   FaCarSide,
-  FaArrowRight,
 } from "react-icons/fa";
 
 const WHATSAPP_NUMBER = "917978065576";

@@ -27,7 +27,13 @@ export type TluxuryImages = {
   id: number;
   carName: string;
   capacity: string;
-  image: {
-    src: string;
-  };
+  image: string;
 };
+
+export type TServiceDetails = {
+  hTextOne: string;
+  hTextTwo: string;
+} & (
+  | { type: "table"; tData: TCarRental[] }
+  | { type: "images"; imageData: TluxuryImages[] }
+);
