@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronsUpDown, LogOut, Plane, UserCog } from "lucide-react";
+import { useTransition } from "react";
+import { ChevronsUpDown, KeyRound, LogOut, Plane } from "lucide-react";
+import { signOutAction } from "@/app/admin/actions/auth";
 import { NameAvatar } from "./lead-badges";
 import { NAV_GROUPS, isActive } from "./nav";
 import { useCrm } from "./store";
@@ -11,8 +13,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
@@ -33,8 +33,9 @@ import {
 } from "./ui/sidebar";
 
 function NavUser() {
-  const { me, reps, setMe } = useCrm();
+  const { me } = useCrm();
   const { isMobile } = useSidebar();
+  const [pending, startTransition] = useTransition();
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -50,24 +51,20 @@ function NavUser() {
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-(--radix-dropdown-menu-trigger-width) min-w-60 rounded-lg" side={isMobile ? "bottom" : "right"} align="end" sideOffset={4}>
-            <DropdownMenuLabel className="text-muted-foreground flex items-center gap-2 text-xs font-normal">
-              <UserCog className="size-3.5" /> Demo: view the CRM as
+            <DropdownMenuLabel className="font-normal">
+              <div className="grid text-sm leading-tight">
+                <span className="truncate font-medium">{me.name}</span>
+                <span className="text-muted-foreground truncate text-xs">{me.email}</span>
+              </div>
             </DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={me.id} onValueChange={setMe}>
-              {reps
-                .filter((r) => r.active)
-                .map((r) => (
-                  <DropdownMenuRadioItem key={r.id} value={r.id}>
-                    {r.name}
-                    <span className="text-muted-foreground ml-auto text-xs">{r.role === "admin" ? "Admin" : "Sales"}</span>
-                  </DropdownMenuRadioItem>
-                ))}
-            </DropdownMenuRadioGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link href="/admin/login">
-                <LogOut /> Sign out
+              <Link href="/admin/change-password">
+                <KeyRound /> Change password
               </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={pending} onSelect={() => startTransition(() => signOutAction())}>
+              <LogOut /> {pending ? "Signing out…" : "Sign out"}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

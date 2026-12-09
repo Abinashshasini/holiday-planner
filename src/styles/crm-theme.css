@@ -8,7 +8,7 @@
 :root {
   --radius: 0.625rem;
   /* Page background behind the cards: light grey so white cards stand out */
-  --canvas: oklch(0.975 0.002 264);
+  --canvas: oklch(0.962 0.003 264);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -24,8 +24,8 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.004 264);
-  --input: oklch(0.88 0.004 264);
+  --border: oklch(0.875 0.006 264);
+  --input: oklch(0.85 0.006 264);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -38,7 +38,7 @@
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.96 0.003 264);
   --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.9 0.004 264);
+  --sidebar-border: oklch(0.875 0.006 264);
   --sidebar-ring: oklch(0.708 0 0);
 }
 
@@ -91,6 +91,14 @@
     line-height: 1.5;
     background-color: var(--canvas);
     color: var(--foreground);
+  }
+  /* Grids with no column size of their own get one column that may shrink. Without this, an auto
+     column grows to fit its longest unbreakable line (truncated names, tables) and the page
+     overflows sideways. Any grid-cols-* utility still overrides this (utilities beat base styles). */
+  .crm .grid,
+  [data-slot].grid,
+  [data-slot] .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .crm *,
   .crm *::before,

@@ -21,6 +21,10 @@ add a one-line note under it when done.
 - **Content stays in Sanity** (packages, reviews, and site contact settings: phone, WhatsApp, address, GST).
   **Operational data goes in Postgres** (leads, team, playbooks, CRM settings). No custom package editor.
 - One business phone/WhatsApp number everywhere, read from Sanity `siteSettings`.
+- Login: email + password (Supabase Auth). Two roles: **Admin** (everything, incl. Manage users) and **Sales**
+  (leads, Due today, Add lead, guide, own numbers). The first admin is created with `npm run user:create`;
+  after that admins add people in **Manage users** (`/admin/team`) with a temporary password that must be
+  changed at first sign-in. Turning access off bans the login in Supabase. Public sign-ups are disabled.
 
 ## Where things stand (branch `devOne`, 8 Dec 2026)
 
@@ -110,27 +114,44 @@ Done when: every key is in `.env.local` and Vercel, and `.env.example` lists the
 
 Done when: tables exist in the dev project and the seed runs twice without duplicating rows.
 
-Commands: `npm run db:generate` (after schema changes) · `npm run db:migrate` · `npm run db:seed` · `npm run db:studio`.
+Commands: `npm run db:generate` (after schema changes) · `npm run db:migrate` · `npm run db:seed` · `npm run db:studio` · `npm run user:create`.
 
-## Step 2 — Login and roles (~1–2 days)
+## Step 2 — Login and roles (~1–2 days) — DONE
 
-- [ ] **2.1** Install `@supabase/ssr`, `@supabase/supabase-js`. Add `src/lib/supabase/server.ts`.
-- [ ] **2.2** `src/proxy.ts` (Next.js 16 name for middleware): refresh the session; redirect signed-out users on `/admin/*` (except `/admin/login`) to login.
-- [ ] **2.3** `src/lib/auth/index.ts`: `requireUser()` (blocks inactive profiles), `requireRole("admin")`, `requireLeadAccess(leadId)` (all reps allowed for now).
-- [ ] **2.4** Real login page (server action with `signInWithPassword`), sign-out action, `scripts/create-admin.ts` for the first admin.
-- [ ] **2.5** Pass the signed-in profile to the shell; remove the demo "view as" switch from `app-sidebar.tsx`.
+- [x] **2.1** `@supabase/ssr` + `@supabase/supabase-js`. `src/lib/supabase/{env,server,admin,proxy}.ts`
+  (server client reads the cookie; admin client uses `SUPABASE_SECRET_KEY`, server only).
+- [x] **2.2** `src/proxy.ts` (matcher `/admin/:path*`): refreshes the session with `getClaims()`; signed-out → `/admin/login?next=…`;
+  signed-in on the login page → `/admin/today`. `/admin/signout` clears a session with no CRM access.
+- [x] **2.3** `src/lib/auth/index.ts`: `requireUser()` (no profile / inactive → signed out with reason; temporary password →
+  `/admin/change-password`), `requireRole("admin")`, `requireLeadAccess()`, `getActionUser()` for server actions.
+  Admin-only sections have a server `layout.tsx` calling `requireRole("admin")`: team, settings, playbooks, leads/import.
+- [x] **2.4** Real login (`signInAction`), sign-out, change-password page; `npm run user:create` for the first admin.
+  Migration `0002`: `profiles.must_change_password`.
+- [x] **2.5** Signed-in profile drives the shell (name, role, menu); demo "view as" switch removed. Leads and other reps
+  are still demo data until Step 5.
+- [x] **2.6** Manage users (`/admin/team`, real data): add member (email, mobile, role) → temporary password + WhatsApp
+  message to copy; change role; gets-leads switch; edit name/mobile/Telegram id; reset password; turn access off/on.
+  Guards: can't turn off or demote yourself; can't remove the last active admin.
+- [ ] **2.7** You: `npm run db:migrate`, disable public sign-ups in Supabase, `npm run user:create` for the owner, sign in,
+  add one sales user and test their first login.
 
-Done when: signed out → login page; admin sees Admin menu; sales user doesn't; a sales user calling an admin action is refused.
+Done when: signed out → login page; admin sees Admin menu; sales user doesn't; a sales user opening an admin page is sent to Due today.
 
-## Step 3 — Lead logic, no UI (~2–3 days)
+## Step 3 — Lead logic, no UI — DONE
 
-- [ ] **3.1** `src/lib/phone.ts` (`normalizeIndianPhone`, `formatPhone`) and `src/lib/time.ts` (IST helpers, `isWithinBusinessHours`, `businessHoursBetween`), with tests.
-- [ ] **3.2** `src/lib/leads/create-lead.ts`: Zod input, normalise phone, duplicate within 30 days → link with `duplicate_of` + activity on the original (no new assignment), ref code, insert lead + attribution + `created` activity in one transaction, idempotent on `meta_lead_id`. Returns `{ lead, isDuplicate, overloaded }`.
-- [ ] **3.3** `src/lib/leads/assign.ts`: inside the same transaction, `pg_advisory_xact_lock`, least-loaded active in-rotation rep under the cap, ties by oldest `last_assigned_at`; if all at the cap, assign the lowest and flag `overloaded`.
-- [ ] **3.4** `src/lib/leads/transitions.ts`: allowed moves (same as `allowedNext` in `data.ts`), required fields (lost/junk reason; booked value > 0 + travel date; next follow-up for open statuses), required playbook answers, side-effect list per move (used in Step 7). Sets `first_contacted_at` when leaving New.
-- [ ] **3.5** `src/lib/leads/queries.ts`: `getLeads(filters)`, `getLead(id)`, `getTimeline(id)`, `getDueToday(repId)`, `getOverview(range, repId?)`.
+All lead logic takes a `db: Db` (`src/lib/db/types.ts`) as its first argument: the app passes the real `db`, tests pass an
+in-memory Postgres (PGlite) built from the real migrations (`src/lib/test/db.ts`). Run with `npm test`.
 
-Done when: tests prove duplicates link, 30+ days creates new, two concurrent creates go to different reps, capped reps are skipped, refused moves are refused.
+- [x] **3.1** `src/lib/phone.ts` and `src/lib/time.ts` (`istDay`, `istYearMonth`, `istAt`, `istDayBounds`, `isWithinBusinessHours`, `businessMinutesBetween`), with tests.
+- [x] **3.2** `src/lib/leads/create-lead.ts`: Zod input, phone normalised, idempotent on `meta_lead_id` (`already_imported`), same phone within 30 days and still open/booked → `duplicate` activity on the original and no new lead; earlier lead Lost/Junk → new lead with `duplicate_of`. Ref code `HP-YYMM-NNNN` (IST month, atomic counter). Lead + attribution + `created`/`assign` activities in one transaction. Returns `{ kind: "created" | "duplicate" | "already_imported", lead, ... }`; callers send alerts from the result.
+- [x] **3.3** `src/lib/leads/assign.ts`: `pg_advisory_xact_lock` inside the create transaction; pure `pickRep()` (fewest New leads, skip reps at the cap, ties by oldest `last_assigned_at`; all capped → lowest + `overloaded`; nobody in rotation → unassigned).
+- [x] **3.4** `src/lib/leads/transitions.ts`: `allowedNext`, pure `checkTransition` (reasons from settings, booked value + travel date, future follow-up for open statuses, required call-guide answers, reopen clears reasons, `first_contacted_at`), `changeStatus` (row lock, lead + `status` activity together, returns side effects `report_qualified` / `report_booked` for Step 7).
+- [x] **3.5** `src/lib/leads/queries.ts`: `getLeads` (status/rep/channel/campaign/date filters, phone-or-name search, sort, pagination), `getLead`, `getTimeline`, `getRelatedLeads`, `getToday` (fresh / overdue / due today in IST), `getOverview` (totals, by channel / campaign / rep, daily, lost reasons, contacted within 1 hour, median first-contact minutes), `getPlaybooksForLead`, `getTeam`.
+- [x] **3.6** `src/lib/leads/mutations.ts`: `addNote`, `logCall` (answered on New → Contacted), `logWhatsApp`, `setFollowUp`, `reassignLead`, `setChatReceived`, `updateTripDetails`, `saveAnswer` (validates choices, fills the mapped lead field). Each writes its timeline entry in the same transaction.
+
+Tests prove: duplicates are logged/linked, 30+ days creates new, Meta retries don't duplicate, capped and inactive reps are skipped,
+refused moves are refused, required answers block Qualified. Note: PGlite has one connection, so two leads arriving at the
+same instant can't be simulated in tests; the advisory lock is what guarantees they go to different reps.
 
 ## Step 4 — First real lead source: Meta (~2 days) — MILESTONE
 
@@ -148,7 +169,7 @@ that query, with small client components for interactive parts. After each page,
 
 - [ ] **5.1** Leads list (`leads-table.tsx` gets rows from the server; filters in the URL `searchParams`; server-side pagination).
 - [ ] **5.2** Lead detail (all actions: note, call outcome, follow-up, assign, stage moves via `transitions.ts`, call-guide answers, trip edit, chat received).
-- [ ] **5.3** Due today (`getDueToday`).
+- [ ] **5.3** Due today (`getToday`).
 - [ ] **5.4** Add lead (`createLeadAction`, live duplicate check via a small server action).
 - [ ] **5.5** Team (invite with Supabase `auth.admin.inviteUserByEmail`, roles, rotation, deactivate + sign out).
 - [ ] **5.6** Settings (`crm_settings`).

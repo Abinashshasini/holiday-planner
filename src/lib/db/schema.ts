@@ -84,6 +84,8 @@ export const profiles = pgTable(
     active: boolean("active").notNull().default(true),
     inRotation: boolean("in_rotation").notNull().default(true),
     telegramChatId: text("telegram_chat_id"),
+    // True after the admin sets a temporary password; the user must choose their own at next login.
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
     lastAssignedAt: timestamp("last_assigned_at", { withTimezone: true }),
     ...timestamps,
   },

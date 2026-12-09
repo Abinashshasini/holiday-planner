@@ -29,7 +29,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { title: "Import leads", href: "/admin/leads/import", icon: Upload, adminOnly: true },
       { title: "Playbooks", href: "/admin/playbooks", icon: ClipboardList, adminOnly: true },
-      { title: "Team", href: "/admin/team", icon: Users, adminOnly: true },
+      { title: "Manage users", href: "/admin/team", icon: Users, adminOnly: true },
       { title: "Settings", href: "/admin/settings", icon: Settings, adminOnly: true },
     ],
   },

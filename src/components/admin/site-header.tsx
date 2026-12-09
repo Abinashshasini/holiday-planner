@@ -18,7 +18,7 @@ const LABELS: Record<string, string> = {
   guide: "Sales guide",
   overview: "Overview",
   playbooks: "Playbooks",
-  team: "Team",
+  team: "Manage users",
   settings: "Settings",
 };
 

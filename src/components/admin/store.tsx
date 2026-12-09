@@ -28,6 +28,9 @@ import {
   type Settings,
 } from "./data";
 
+/** The signed-in team member, passed in from the server (requireUser). */
+export type SessionUser = { id: string; name: string; email: string; phone: string | null; role: Rep["role"]; inRotation: boolean };
+
 type Store = {
   now: number;
   me: Rep;
@@ -36,7 +39,6 @@ type Store = {
   activities: Activity[];
   playbooks: Playbook[];
   settings: Settings;
-  setMe: (id: string) => void;
   repName: (id: string | null) => string;
   updateLead: (id: string, patch: Partial<Lead>, log?: { type: ActivityType; body: string }) => void;
   changeStatus: (lead: Lead, to: Lead["status"], patch?: Partial<Lead>, note?: string) => void;
@@ -53,17 +55,19 @@ const Ctx = createContext<Store | null>(null);
 let seq = 0;
 const uid = (p: string) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
-function StoreInner({ children }: { children: ReactNode }) {
+function StoreInner({ children, user }: { children: ReactNode; user: SessionUser }) {
   const [now] = useState(() => Date.now());
   const [data] = useState(() => buildDemoData(now));
   const [leads, setLeads] = useState<Lead[]>(data.leads);
   const [activities, setActivities] = useState<Activity[]>(data.activities);
-  const [reps, setReps] = useState<Rep[]>(DEMO_REPS);
-  const [meId, setMeId] = useState<string>("u-priya");
+  // The signed-in user is real; the other reps (and all leads) are still DEMO data until Step 5.
+  const meRep: Rep = { id: user.id, name: user.name, email: user.email, phone: user.phone ?? "", role: user.role, active: true, inRotation: user.inRotation };
+  const meId = user.id;
+  const [reps, setReps] = useState<Rep[]>(() => [meRep, ...DEMO_REPS.filter((r) => r.role === "sales")]);
   const [playbooks, setPlaybooks] = useState<Playbook[]>(DEMO_PLAYBOOKS);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
 
-  const me = reps.find((r) => r.id === meId) ?? reps[0];
+  const me = reps.find((r) => r.id === meId) ?? meRep;
 
   const repName = useCallback(
     (id: string | null) => (id ? reps.find((r) => r.id === id)?.name ?? "Unknown" : "System"),
@@ -144,7 +148,6 @@ function StoreInner({ children }: { children: ReactNode }) {
       activities,
       playbooks,
       settings,
-      setMe: setMeId,
       repName,
       updateLead,
       changeStatus,
@@ -164,7 +167,7 @@ function StoreInner({ children }: { children: ReactNode }) {
 const noopSubscribe = () => () => {};
 
 /** Renders children only in the browser, so demo times never mismatch during hydration. */
-export function CrmStoreProvider({ children }: { children: ReactNode }) {
+export function CrmStoreProvider({ children, user }: { children: ReactNode; user: SessionUser }) {
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   if (!hydrated) {
     return (
@@ -176,7 +179,7 @@ export function CrmStoreProvider({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <StoreInner>{children}</StoreInner>;
+  return <StoreInner user={user}>{children}</StoreInner>;
 }
 
 export function useCrm(): Store {
