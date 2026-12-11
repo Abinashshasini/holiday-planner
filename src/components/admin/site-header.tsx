@@ -32,7 +32,7 @@ export function SiteHeader() {
   }));
 
   return (
-    <header className="bg-background/95 supports-[backdrop-filter]:bg-background/85 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b shadow-xs backdrop-blur">
+    <header className="bg-background/95 supports-[backdrop-filter]:bg-background/90 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b shadow-[0_1px_3px_0_rgb(16_24_40/0.06)] backdrop-blur">
       <div className="flex w-full items-center gap-2 px-4 lg:px-6">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />

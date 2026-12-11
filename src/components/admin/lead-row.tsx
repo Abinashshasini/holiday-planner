@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ContactActions } from "./contact-actions";
-import { fmtDateTime, fmtPhone, timeAgo, type Lead } from "./data";
+import { fmtDateTime, fmtPhone, leadSummary, timeAgo, type Lead } from "./data";
 import { ChannelBadge, NameAvatar, StatusBadge } from "./lead-badges";
 import { useCrm } from "./store";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,7 @@ export function LeadRow({ lead, note }: { lead: Lead; note?: string }) {
           {note ? <span className="text-xs font-medium text-amber-700">{note}</span> : null}
         </div>
         <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-          <span className="text-foreground/80 max-w-[260px] truncate">{lead.packageName ?? "No package yet"}</span>
+          <span className="text-foreground/80 max-w-[260px] truncate">{leadSummary(lead) ?? "No package yet"}</span>
           <span aria-hidden="true">·</span>
           <ChannelBadge channel={lead.channel} />
           <span>{timeAgo(lead.createdAt, now)}</span>

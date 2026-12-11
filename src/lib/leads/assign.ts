@@ -69,3 +69,14 @@ export async function assignRep(tx: Db): Promise<Assignment> {
   await tx.update(profiles).set({ lastAssignedAt: new Date() }).where(eq(profiles.id, rep.id));
   return { repId: rep.id, repName: rep.name, overloaded };
 }
+
+/** Assigns to a specific team member chosen by the person adding the lead (must be active). */
+export async function assignChosenRep(tx: Db, repId: string): Promise<Assignment | null> {
+  const [rep] = await tx
+    .select({ id: profiles.id, name: profiles.name })
+    .from(profiles)
+    .where(and(eq(profiles.id, repId), eq(profiles.active, true)));
+  if (!rep) return null;
+  await tx.update(profiles).set({ lastAssignedAt: new Date() }).where(eq(profiles.id, rep.id));
+  return { repId: rep.id, repName: rep.name, overloaded: false };
+}

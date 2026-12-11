@@ -39,13 +39,16 @@ describe("lead actions and queries", () => {
     expect(await setFollowUp(t.db, l.id, asha, istAt("2026-12-01", "10:00"), now)).toMatchObject({ ok: false });
     await setFollowUp(t.db, l.id, asha, istAt("2026-12-10", "10:00"), now);
     expect(await reassignLead(t.db, l.id, asha, bikash.id)).toMatchObject({ ok: true, data: { assignedTo: bikash.id } });
-    await updateTripDetails(t.db, l.id, asha, { groupSize: "4 adults", email: "" });
+    expect(await updateTripDetails(t.db, l.id, asha, { adults: -1 })).toMatchObject({ ok: false });
+    const trip = await updateTripDetails(t.db, l.id, asha, { adults: 4, children: 1, travelMonth: "Jan 2027", email: "" });
+    expect(trip).toMatchObject({ ok: true, data: { adults: 4, children: 1, travelMonth: "Jan 2027" } });
     const tl = await getTimeline(t.db, l.id);
     const bodies = tl.map((a) => a.body).join(" | ");
     expect(bodies).toContain("Prefers sea-view hotel");
     expect(bodies).toContain("Follow-up set");
     expect(bodies).toContain("Reassigned to Bikash");
-    expect(bodies).toContain("Group size → 4 adults");
+    expect(bodies).toContain("Adults → 4, Children → 1, Travel month → Jan 2027");
+    expect(bodies).not.toContain("Email"); // unchanged fields are not logged
     expect(tl.find((a) => a.type === "note")?.actorName).toBe("Asha");
   });
 
@@ -115,5 +118,52 @@ describe("lead actions and queries", () => {
     expect(o.lostReasons).toEqual([{ reason: "Price", n: 1 }]);
     const acts = await t.db.select().from(leadActivity).where(eq(leadActivity.leadId, b.id));
     expect(acts.some((x) => x.toStatus === "lost")).toBe(true);
+  });
+});
+
+describe("call-guide answers: tasks, numbers and dates", () => {
+  let t: Awaited<ReturnType<typeof createTestDb>>;
+  let rep: Awaited<ReturnType<typeof addRep>>;
+  beforeEach(async () => {
+    t = await createTestDb();
+    rep = await addRep(t.db, t.client);
+  });
+
+  it("ticks tasks and sub-ticks, and unticking removes the answer", async () => {
+    const l = (await createLead(t.db, { channel: "manual", name: "Ravi", phone: "9000000031" })).lead;
+    const [pb] = await t.db.insert(playbooks).values({ name: "After booking" }).returning();
+    const [simple] = await t.db.insert(playbookItems).values({ playbookId: pb.id, kind: "task", text: "Collect advance" }).returning();
+    const [kit] = await t.db.insert(playbookItems).values({ playbookId: pb.id, kind: "task", text: "Welcome kit", options: ["Drinks", "Water", "Photo"] }).returning();
+
+    expect(await saveAnswer(t.db, l.id, rep, simple.id, "yes")).toMatchObject({ ok: false });
+    expect(await saveAnswer(t.db, l.id, rep, simple.id, "done")).toEqual({ ok: true, data: null });
+    expect(await saveAnswer(t.db, l.id, rep, kit.id, "Photo | Drinks")).toEqual({ ok: true, data: null });
+    expect(await saveAnswer(t.db, l.id, rep, kit.id, "Cake")).toMatchObject({ ok: false });
+
+    let pbs = await getPlaybooksForLead(t.db, l);
+    expect(pbs[0].items.map((i) => i.answer?.value)).toEqual(["done", "Drinks | Photo"]); // admin's order kept
+
+    await saveAnswer(t.db, l.id, rep, simple.id, "");
+    pbs = await getPlaybooksForLead(t.db, l);
+    expect(pbs[0].items[0].answer).toBeNull();
+    const tl = (await getTimeline(t.db, l.id)).map((a) => a.body);
+    expect(tl).toContain("Welcome kit → 2/3 done (Drinks | Photo)");
+    expect(tl).toContain("Collect advance → unticked");
+  });
+
+  it("fills adults/children as numbers and the arrival date as a date", async () => {
+    const l = (await createLead(t.db, { channel: "manual", name: "Ravi", phone: "9000000032" })).lead;
+    const [pb] = await t.db.insert(playbooks).values({ name: "First call" }).returning();
+    const [adults] = await t.db.insert(playbookItems).values({ playbookId: pb.id, kind: "question", text: "Adults?", answerType: "number", mapsTo: "adults" }).returning();
+    const [arrive] = await t.db.insert(playbookItems).values({ playbookId: pb.id, kind: "question", text: "Arrival?", answerType: "date", mapsTo: "preferred_date" }).returning();
+    const [place] = await t.db.insert(playbookItems).values({ playbookId: pb.id, kind: "question", text: "Places?", answerType: "text", mapsTo: "package_name" }).returning();
+
+    expect(await saveAnswer(t.db, l.id, rep, adults.id, "two")).toMatchObject({ ok: false, error: "Enter a whole number." });
+    expect(await saveAnswer(t.db, l.id, rep, arrive.id, "next week")).toMatchObject({ ok: false, error: "Enter a date." });
+    await saveAnswer(t.db, l.id, rep, adults.id, "3");
+    await saveAnswer(t.db, l.id, rep, arrive.id, "2027-01-14");
+    await saveAnswer(t.db, l.id, rep, place.id, "Puri, Konark");
+    const lead = (await getLead(t.db, l.id))!.lead;
+    expect(lead).toMatchObject({ adults: 3, preferredDate: "2027-01-14", packageName: "Puri, Konark" });
   });
 });

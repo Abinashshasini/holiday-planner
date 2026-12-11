@@ -22,6 +22,27 @@
       "when": 1796741734547,
       "tag": "0002_profile_password_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796786767985,
+      "tag": "0003_lead_travellers",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796788300245,
+      "tag": "0004_playbook_languages",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796791694658,
+      "tag": "0005_car_rental",
+      "breakpoints": true
     }
   ]
 }

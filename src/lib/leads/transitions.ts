@@ -102,7 +102,8 @@ export function checkTransition(
 }
 
 /** Does a playbook's condition set match this lead? Empty list = any. */
-export function playbookMatches(conditions: PlaybookConditions, lead: Pick<Lead, "channel" | "status" | "tripType">): boolean {
+export function playbookMatches(conditions: PlaybookConditions, lead: Pick<Lead, "channel" | "status" | "tripType" | "service">): boolean {
+  if (conditions.services?.length && !conditions.services.includes(lead.service)) return false;
   if (conditions.channels.length && !conditions.channels.includes(lead.channel)) return false;
   if (conditions.statuses.length && !conditions.statuses.includes(lead.status)) return false;
   if (conditions.tripTypes.length && !(lead.tripType && conditions.tripTypes.includes(lead.tripType))) return false;

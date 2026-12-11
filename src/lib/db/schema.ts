@@ -54,12 +54,30 @@ export const activityType = pgEnum("activity_type", [
 
 export const clickType = pgEnum("click_type", ["whatsapp", "call", "whatsapp_popup_skip"]);
 
-export const playbookItemKind = pgEnum("playbook_item_kind", ["question", "section"]);
+/** question = ask and record an answer; section = what to say; task = something to do (tick box, optional sub-ticks). */
+export const playbookItemKind = pgEnum("playbook_item_kind", ["question", "section", "task"]);
 
-export const answerType = pgEnum("answer_type", ["text", "choice", "number", "date"]);
+export const answerType = pgEnum("answer_type", ["text", "choice", "number", "date", "time"]);
+
+/** What the customer wants: a tour package, or just a car (cab) from one place to another. */
+export const leadService = pgEnum("lead_service", ["package", "cab"]);
 
 // Fields a playbook answer can fill in on the lead.
-export const LEAD_ANSWER_FIELDS = ["travel_month", "group_size", "budget", "hotel_category", "pickup_city", "trip_type"] as const;
+export const LEAD_ANSWER_FIELDS = [
+  "package_name",
+  "drop_city",
+  "pickup_time",
+  "trip_days",
+  "trip_type",
+  "travel_month",
+  "preferred_date",
+  "adults",
+  "children",
+  "group_size",
+  "budget",
+  "hotel_category",
+  "pickup_city",
+] as const;
 export type LeadAnswerField = (typeof LEAD_ANSWER_FIELDS)[number];
 
 const timestamps = {
@@ -99,6 +117,7 @@ export const leads = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     refCode: text("ref_code").notNull(),
+    service: leadService("service").notNull().default("package"),
     channel: leadChannel("channel").notNull(),
     foundVia: text("found_via"),
 
@@ -109,12 +128,17 @@ export const leads = pgTable(
     packageName: text("package_name"),
     packageSlug: text("package_slug"),
     tripType: text("trip_type"),
-    groupSize: text("group_size"),
+    groupSize: text("group_size"), // free text, e.g. from a Meta form answer
+    adults: smallint("adults"),
+    children: smallint("children"),
     travelMonth: text("travel_month"),
     preferredDate: date("preferred_date"),
     budget: text("budget"),
     hotelCategory: text("hotel_category"),
-    pickupCity: text("pickup_city"),
+    pickupCity: text("pickup_city"), // arrival / pickup place
+    dropCity: text("drop_city"), // car rental: where to
+    pickupTime: text("pickup_time"), // car rental: HH:MM (IST)
+    tripDays: smallint("trip_days"), // car rental: how many days the car is needed
     message: text("message"),
     formAnswers: jsonb("form_answers").$type<Record<string, string>>().notNull().default({}),
 
@@ -141,6 +165,8 @@ export const leads = pgTable(
     index("leads_follow_up_idx").on(t.nextFollowUpAt),
     index("leads_status_created_idx").on(t.status, t.createdAt),
     index("leads_created_idx").on(t.createdAt),
+    check("leads_trip_days_check", sql`${t.tripDays} is null or ${t.tripDays} between 1 and 365`),
+    check("leads_travellers_check", sql`(${t.adults} is null or ${t.adults} between 0 and 500) and (${t.children} is null or ${t.children} between 0 and 500)`),
     check("leads_booking_value_check", sql`${t.bookingValue} is null or ${t.bookingValue} >= 0`),
     check("leads_lost_reason_check", sql`${t.status} <> 'lost' or ${t.lostReason} is not null`),
     check("leads_junk_reason_check", sql`${t.status} <> 'junk' or ${t.junkReason} is not null`),
@@ -226,6 +252,8 @@ export type PlaybookConditions = {
   channels: (typeof leadChannel.enumValues)[number][];
   statuses: (typeof leadStatus.enumValues)[number][];
   tripTypes: string[];
+  /** Tour package / car rental; missing or empty = any. */
+  services?: (typeof leadService.enumValues)[number][];
 };
 
 export const playbooks = pgTable("playbooks", {
@@ -237,6 +265,10 @@ export const playbooks = pgTable("playbooks", {
   updatedBy: uuid("updated_by").references(() => profiles.id, { onDelete: "set null" }),
   ...timestamps,
 });
+
+// Call-guide languages: English lives in the main columns, the others in `i18n`.
+export { GUIDE_LANGUAGES, type GuideLanguage, type PlaybookItemI18n, type PlaybookItemText } from "../playbooks/languages";
+import type { PlaybookItemI18n } from "../playbooks/languages";
 
 export const playbookItems = pgTable(
   "playbook_items",
@@ -251,6 +283,7 @@ export const playbookItems = pgTable(
     tip: text("tip"),
     answerType: answerType("answer_type"),
     options: jsonb("options").$type<string[]>(),
+    i18n: jsonb("i18n").$type<PlaybookItemI18n>().notNull().default({}),
     mapsTo: text("maps_to").$type<LeadAnswerField>(),
     requiredForStatus: leadStatus("required_for_status"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -313,5 +346,6 @@ export type LeadActivity = typeof leadActivity.$inferSelect;
 export type Playbook = typeof playbooks.$inferSelect;
 export type PlaybookItem = typeof playbookItems.$inferSelect;
 export type CrmSettings = typeof crmSettings.$inferSelect;
+export type LeadService = (typeof leadService.enumValues)[number];
 export type LeadStatus = (typeof leadStatus.enumValues)[number];
 export type LeadChannel = (typeof leadChannel.enumValues)[number];

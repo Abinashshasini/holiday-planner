@@ -1,8 +1,9 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { leadActivity, leadAnswers, leads, playbookItems, profiles, type Lead, type LeadAnswerField } from "@/lib/db/schema";
+import { leadActivity, leadAnswers, leads, playbookItems, profiles, type Lead } from "@/lib/db/schema";
 import type { Db } from "@/lib/db/types";
+import { prepareAnswer } from "./answers";
 import { OPEN_STATUSES } from "./transitions";
 
 /** Everyday lead changes. Each one writes the lead and its timeline entry in one transaction. */
@@ -120,25 +121,33 @@ export async function setChatReceived(db: Db, leadId: string, actor: Actor, rece
   });
 }
 
+const text = (max: number) => z.string().trim().max(max);
+const count = z.number().int().min(0, "Can't be negative").max(500).nullable();
+
 const tripSchema = z
   .object({
-    packageName: z.string().trim().max(200),
-    packageSlug: z.string().trim().max(200),
-    tripType: z.string().trim().max(60),
-    groupSize: z.string().trim().max(60),
-    travelMonth: z.string().trim().max(60),
-    budget: z.string().trim().max(60),
-    hotelCategory: z.string().trim().max(60),
-    pickupCity: z.string().trim().max(120),
+    packageName: text(200),
+    packageSlug: text(200),
+    tripType: text(60),
+    groupSize: text(60),
+    adults: count,
+    children: count,
+    travelMonth: text(60),
+    budget: text(60),
+    hotelCategory: text(60),
+    pickupCity: text(120),
     email: z.union([z.string().trim().toLowerCase().email(), z.literal("")]),
   })
   .partial();
 
-const TRIP_LABEL: Record<keyof z.infer<typeof tripSchema>, string> = {
+type TripKey = keyof z.infer<typeof tripSchema>;
+const TRIP_LABEL: Record<TripKey, string> = {
   packageName: "Package",
   packageSlug: "Package",
   tripType: "Trip type",
   groupSize: "Group size",
+  adults: "Adults",
+  children: "Children",
   travelMonth: "Travel month",
   budget: "Budget",
   hotelCategory: "Hotel",
@@ -146,59 +155,52 @@ const TRIP_LABEL: Record<keyof z.infer<typeof tripSchema>, string> = {
   email: "Email",
 };
 
+/** Edits trip fields. Empty text or null clears a field. Logs only what actually changed. */
 export async function updateTripDetails(db: Db, leadId: string, actor: Actor, input: z.input<typeof tripSchema>): Promise<MutationResult> {
   const parsed = tripSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the details." };
-  const entries = Object.entries(parsed.data) as [keyof typeof TRIP_LABEL, string][];
+  const entries = (Object.entries(parsed.data) as [TripKey, string | number | null | undefined][]).filter(([, v]) => v !== undefined);
   if (!entries.length) return { ok: false, error: "Nothing to save." };
   return db.transaction(async (tx) => {
     const lead = await getLead(tx, leadId);
     if (!lead) return { ok: false, error: "Lead not found." };
-    const patch = Object.fromEntries(entries.map(([k, v]) => [k, v === "" ? null : v]));
-    const changed = entries.filter(([k, v]) => (lead[k] ?? "") !== v);
+    const norm = (v: unknown) => (v === "" || v === undefined ? null : v);
+    const changed = entries.filter(([k, v]) => norm(lead[k]) !== norm(v));
     if (!changed.length) return { ok: true, data: lead };
+    const patch = Object.fromEntries(changed.map(([k, v]) => [k, norm(v)]));
     const [updated] = await tx.update(leads).set(patch).where(eq(leads.id, leadId)).returning();
     await tx.insert(leadActivity).values({
       leadId,
       actorId: actor.id,
       type: "note",
-      body: `Trip details: ${changed.map(([k, v]) => `${TRIP_LABEL[k]} → ${v || "—"}`).join(", ")}`,
+      body: `Trip details: ${changed.map(([k, v]) => `${TRIP_LABEL[k]} → ${norm(v) ?? "—"}`).join(", ")}`,
       meta: { kind: "trip_update" },
     });
     return { ok: true, data: updated };
   });
 }
 
-/** Call-guide answer fields → lead columns. */
-const ANSWER_FIELD: Record<LeadAnswerField, keyof Lead> = {
-  travel_month: "travelMonth",
-  group_size: "groupSize",
-  budget: "budget",
-  hotel_category: "hotelCategory",
-  pickup_city: "pickupCity",
-  trip_type: "tripType",
-};
-
-/** Saves a call-guide answer; if the question fills a lead field, updates that field too. */
+/** Saves a call-guide answer, or a task's ticks (rules in prepareAnswer). Updates the lead field it fills. */
 export async function saveAnswer(db: Db, leadId: string, actor: Actor, itemId: string, value: string): Promise<MutationResult<null>> {
-  const v = value.trim();
-  if (!v) return { ok: false, error: "Type an answer." };
-  if (v.length > 500) return { ok: false, error: "Keep answers under 500 characters." };
   return db.transaction(async (tx) => {
     const lead = await getLead(tx, leadId);
     if (!lead) return { ok: false, error: "Lead not found." };
-    const [item] = await tx.select().from(playbookItems).where(and(eq(playbookItems.id, itemId), eq(playbookItems.kind, "question")));
+    const [item] = await tx.select().from(playbookItems).where(eq(playbookItems.id, itemId));
     if (!item) return { ok: false, error: "Question not found." };
-    if (item.answerType === "choice" && item.options?.length && !item.options.includes(v)) return { ok: false, error: "Pick one of the options." };
+    const prepared = prepareAnswer(item, value);
+    if (!prepared.ok) return prepared;
+    const { stored, field, log } = prepared;
 
-    await tx
-      .insert(leadAnswers)
-      .values({ leadId, itemId, value: v, answeredBy: actor.id })
-      .onConflictDoUpdate({ target: [leadAnswers.leadId, leadAnswers.itemId], set: { value: v, answeredBy: actor.id, answeredAt: new Date() } });
-    if (item.mapsTo && ANSWER_FIELD[item.mapsTo]) {
-      await tx.update(leads).set({ [ANSWER_FIELD[item.mapsTo]]: v }).where(eq(leads.id, leadId));
+    if (stored) {
+      await tx
+        .insert(leadAnswers)
+        .values({ leadId, itemId, value: stored, answeredBy: actor.id })
+        .onConflictDoUpdate({ target: [leadAnswers.leadId, leadAnswers.itemId], set: { value: stored, answeredBy: actor.id, answeredAt: new Date() } });
+    } else {
+      await tx.delete(leadAnswers).where(and(eq(leadAnswers.leadId, leadId), eq(leadAnswers.itemId, itemId)));
     }
-    await tx.insert(leadActivity).values({ leadId, actorId: actor.id, type: "answer", body: `${item.text} → ${v}`, meta: { itemId } });
+    if (field) await tx.update(leads).set(field).where(eq(leads.id, leadId));
+    await tx.insert(leadActivity).values({ leadId, actorId: actor.id, type: "answer", body: log, meta: { itemId } });
     return { ok: true, data: null };
   });
 }

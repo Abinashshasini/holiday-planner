@@ -15,6 +15,7 @@ export function FollowUpPicker({ value, onChange }: { value: number | undefined;
   const { now } = useCrm();
   const id = useId();
   const options = [
+    { label: "In 1 hour", at: now + 3_600_000 },
     { label: "In 2 hours", at: now + 2 * 3_600_000 },
     { label: "Today 6 PM", at: istAt(0, "18:00", now) },
     { label: "Tomorrow 11 AM", at: istAt(1, "11:00", now) },

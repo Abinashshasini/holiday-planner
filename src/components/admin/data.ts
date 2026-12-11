@@ -2,6 +2,21 @@
 // Everything here is mock data so the screens can be reviewed before the
 // database exists (see docs/crm/PLAN.md). Replace with Drizzle queries later.
 
+import type { LeadAnswerField, PlaybookItemI18n } from "@/lib/db/schema";
+import { DEFAULT_PLAYBOOKS } from "@/lib/playbooks/defaults";
+
+export type Service = "package" | "cab";
+export const SERVICE_LABEL: Record<Service, string> = { package: "Tour package", cab: "Car rental" };
+
+/** One line about what the lead wants, for lists: the package, or the car route. */
+export function leadSummary(l: Pick<Lead, "service" | "packageName" | "pickupCity" | "dropCity">): string | undefined {
+  if (l.service === "cab") {
+    const route = [l.pickupCity, l.dropCity].filter(Boolean).join(" → ");
+    return `Car rental${route ? ` · ${route}` : ""}`;
+  }
+  return l.packageName;
+}
+
 export type Status =
   | "new"
   | "contacted"
@@ -42,17 +57,25 @@ export type Lead = {
   ref: string;
   createdAt: number;
   channel: Channel;
+  /** Tour package (default) or car rental. */
+  service: Service;
   foundVia?: string;
   name: string;
   phone: string; // E.164
   email?: string;
   packageName?: string;
   tripType?: string;
-  groupSize?: string;
+  groupSize?: string; // free text (e.g. from a Meta form)
+  adults?: number;
+  children?: number;
   travelMonth?: string;
+  preferredDate?: string; // YYYY-MM-DD, arrival
   budget?: string;
   hotelCategory?: string;
-  pickupCity?: string;
+  pickupCity?: string; // arrival / pickup place
+  dropCity?: string; // car rental: where to
+  pickupTime?: string; // car rental: HH:MM
+  tripDays?: number; // car rental: days
   message?: string;
   status: Status;
   assignedTo: string;
@@ -89,6 +112,13 @@ export type Activity = {
 };
 
 export type LeadField =
+  | "packageName"
+  | "dropCity"
+  | "pickupTime"
+  | "tripDays"
+  | "adults"
+  | "children"
+  | "preferredDate"
   | "travelMonth"
   | "groupSize"
   | "budget"
@@ -98,10 +128,11 @@ export type LeadField =
 
 export type PlaybookItem = {
   id: string;
-  kind: "question" | "section";
-  text: string;
+  kind: "question" | "section" | "task";
+  text: string; // English; other languages in i18n
+  i18n?: PlaybookItemI18n;
   tip?: string;
-  answerType?: "text" | "choice" | "number" | "date";
+  answerType?: "text" | "choice" | "number" | "date" | "time";
   options?: string[];
   mapsTo?: LeadField;
   requiredFor?: Status;
@@ -111,7 +142,7 @@ export type Playbook = {
   id: string;
   name: string;
   active: boolean;
-  conditions: { channels: Channel[]; statuses: Status[]; tripTypes: string[] };
+  conditions: { channels: Channel[]; statuses: Status[]; tripTypes: string[]; services?: Service[] };
   items: PlaybookItem[];
 };
 
@@ -207,6 +238,13 @@ export const PACKAGES = [
 export const TRIP_TYPES = ["Pilgrimage", "Family", "Honeymoon", "Wildlife", "Weekend", "Group"];
 
 export const FIELD_LABEL: Record<LeadField, string> = {
+  packageName: "Package / places",
+  dropCity: "Drop place",
+  pickupTime: "Pickup time",
+  tripDays: "Days",
+  adults: "Adults",
+  children: "Children",
+  preferredDate: "Arrival date",
   travelMonth: "Travel month",
   groupSize: "Group size",
   budget: "Budget",
@@ -296,50 +334,42 @@ export const DEFAULT_SETTINGS: Settings = {
     "Hi {name}, this is {rep} from Holiday Planner about your {package} enquiry ({ref}). When is a good time to talk?",
 };
 
-export const DEMO_PLAYBOOKS: Playbook[] = [
-  {
-    id: "pb-first",
-    name: "First call — every new lead",
-    active: true,
-    conditions: { channels: [], statuses: ["new", "contacted"], tripTypes: [] },
-    items: [
-      { id: "i-open", kind: "section", text: "Open: “Hi {name}, I'm calling from Holiday Planner about the {package} enquiry you sent. Is this a good time for 2 minutes?”" },
-      { id: "i-month", kind: "question", text: "When are you planning to travel?", answerType: "text", mapsTo: "travelMonth", requiredFor: "qualified", tip: "If they say “just checking”, ask about dates first; it shows how serious they are." },
-      { id: "i-group", kind: "question", text: "How many people, and any children or seniors?", answerType: "text", mapsTo: "groupSize", requiredFor: "qualified" },
-      { id: "i-hotel", kind: "question", text: "Which hotel category do you prefer?", answerType: "choice", options: ["3★", "4★", "5★", "Not sure"], mapsTo: "hotelCategory" },
-      { id: "i-pickup", kind: "question", text: "Where will you start from (city / station / airport)?", answerType: "text", mapsTo: "pickupCity" },
-      { id: "i-budget", kind: "question", text: "Roughly what budget per person?", answerType: "choice", options: ["Under ₹8,000", "₹8,000–15,000", "₹15,000–25,000", "Above ₹25,000"], mapsTo: "budget", requiredFor: "qualified" },
-      { id: "i-close", kind: "section", text: "Close: agree the next step and a time. “I'll WhatsApp you the itinerary and price by 6 PM today.” Set the follow-up before hanging up." },
-    ],
-  },
-  {
-    id: "pb-gangasagar",
-    name: "Gangasagar pilgrims",
-    active: true,
-    conditions: { channels: [], statuses: [], tripTypes: ["Pilgrimage"] },
-    items: [
-      { id: "g-dates", kind: "question", text: "Are you coming for the Makar Sankranti Mela dates or another time?", answerType: "choice", options: ["Mela dates", "Before Mela", "After Mela"] },
-      { id: "g-seniors", kind: "question", text: "Any senior citizens who need help with walking or the ferry?", answerType: "text" },
-      { id: "g-tip", kind: "section", text: "Mela week fills up early: mention that hotels near the ghat are limited and offer to hold rooms with an advance." },
-    ],
-  },
-  {
-    id: "pb-negotiation",
-    name: "Negotiation — price objections",
-    active: true,
-    conditions: { channels: [], statuses: ["quotation_sent", "negotiation"], tripTypes: [] },
-    items: [
-      { id: "n-compare", kind: "question", text: "Which other quote are you comparing with, and what does it include?", answerType: "text" },
-      { id: "n-too-exp", kind: "section", text: "“Too expensive”: compare like for like (hotel category, private AC car, sightseeing, darshan help). Offer 3★ instead of 4★ before any discount." },
-      { id: "n-decide", kind: "question", text: "When will you decide?", answerType: "date" },
-    ],
-  },
-];
+/** Lead column names used by the database (snake_case) → the screen's Lead fields. */
+const FIELD_FROM_DB: Record<LeadAnswerField, LeadField> = {
+  package_name: "packageName",
+  drop_city: "dropCity",
+  pickup_time: "pickupTime",
+  trip_days: "tripDays",
+  trip_type: "tripType",
+  travel_month: "travelMonth",
+  preferred_date: "preferredDate",
+  adults: "adults",
+  children: "children",
+  group_size: "groupSize",
+  budget: "budget",
+  hotel_category: "hotelCategory",
+  pickup_city: "pickupCity",
+};
+
+/** The agency's call process (same content the database is seeded with). */
+export const DEMO_PLAYBOOKS: Playbook[] = DEFAULT_PLAYBOOKS.map((pb) => ({
+  id: pb.key,
+  name: pb.name,
+  active: true,
+  conditions: pb.conditions,
+  items: pb.items.map(({ key, mapsTo, requiredForStatus, ...it }) => ({
+    ...it,
+    id: key,
+    mapsTo: mapsTo ? FIELD_FROM_DB[mapsTo] : undefined,
+    requiredFor: requiredForStatus,
+  })),
+}));
 
 const H = 3600_000;
 const D = 24 * H;
 
-type Seed = Omit<Lead, "id" | "ref" | "createdAt" | "nextFollowUpAt" | "answers" | "chatReceived"> & {
+type Seed = Omit<Lead, "id" | "ref" | "createdAt" | "nextFollowUpAt" | "answers" | "chatReceived" | "service"> & {
+  service?: Service;
   ageH: number;
   followUpInH?: number;
   chatReceived?: boolean;
@@ -350,7 +380,7 @@ const SEEDS: Seed[] = [
   { name: "Ananya Ghosh", phone: "+919830012345", channel: "meta_form", status: "new", assignedTo: "u-priya", ageH: 0.3, packageName: "Puri + Gangasagar Pilgrimage 5N/6D", tripType: "Pilgrimage", groupSize: "6 adults", travelMonth: "January", attribution: { source: "instagram", campaign: "IG – Gangasagar Mela 2027", adName: "Ferry video", metaLeadId: "1203847562" } },
   { name: "Rakesh Agarwal", phone: "+919339876543", channel: "website_form", status: "new", assignedTo: "u-rahul", ageH: 1.6, packageName: "Puri–Konark–Chilika 3N/4D", tripType: "Family", groupSize: "4", travelMonth: "December", message: "Need a quote for Christmas week, 2 kids.", attribution: { source: "google", medium: "cpc", campaign: "Search – Puri Packages – Kolkata", landingPage: "/packages/puri-konark-chilika", hasGclid: true } },
   { name: "Sunita Mishra", phone: "+917008123456", channel: "whatsapp", status: "new", assignedTo: "u-sneha", ageH: 26, packageName: "Puri Jagannath Darshan 2N/3D", tripType: "Pilgrimage", attribution: { source: "direct", landingPage: "/packages/puri-jagannath-darshan" } },
-  { name: "Arjun Patel", phone: "+919825011223", channel: "meta_form", status: "contacted", assignedTo: "u-priya", ageH: 30, followUpInH: -3, packageName: "Odisha Family Tour 5N/6D", tripType: "Family", groupSize: "5", travelMonth: "February", chatReceived: true, attribution: { source: "instagram", campaign: "IG – Puri Family – Dec", adName: "Carousel beach" , metaLeadId: "1203841111" }, answers: { "i-month": "Mid February", "i-group": "3 adults, 2 kids" } },
+  { name: "Arjun Patel", phone: "+919825011223", channel: "meta_form", status: "contacted", assignedTo: "u-priya", ageH: 30, followUpInH: -3, packageName: "Odisha Family Tour 5N/6D", tripType: "Family", groupSize: "5", travelMonth: "February", chatReceived: true, attribution: { source: "instagram", campaign: "IG – Puri Family – Dec", adName: "Carousel beach" , metaLeadId: "1203841111" }, answers: { "fc-places": "Odisha Family Tour 5N/6D", "fc-adults": "3", "fc-children": "2" }, adults: 3, children: 2 },
   { name: "Meera Iyer", phone: "+919884055566", channel: "website_form", status: "qualified", assignedTo: "u-priya", ageH: 50, followUpInH: 2, packageName: "Puri–Konark–Chilika 3N/4D", tripType: "Honeymoon", groupSize: "2", travelMonth: "January", budget: "₹15,000–25,000", hotelCategory: "4★", attribution: { source: "google", medium: "cpc", campaign: "Search – Odisha Honeymoon", hasGclid: true, landingPage: "/packages/puri-konark-chilika" } },
   { name: "Debashis Sahoo", phone: "+919437022334", channel: "manual", foundVia: "Referral", status: "quotation_sent", assignedTo: "u-rahul", ageH: 70, followUpInH: 5, packageName: "Satkosia Wildlife 2N/3D", tripType: "Wildlife", groupSize: "8", travelMonth: "January", attribution: {} },
   { name: "Kavita Sharma", phone: "+919910203040", channel: "meta_form", status: "negotiation", assignedTo: "u-sneha", ageH: 96, followUpInH: -20, packageName: "Kolkata + Gangasagar 3N/4D", tripType: "Pilgrimage", groupSize: "12", travelMonth: "January", budget: "₹8,000–15,000", attribution: { source: "instagram", campaign: "IG – Gangasagar Mela 2027", adName: "Ferry video", metaLeadId: "1203849999" } },
@@ -359,6 +389,7 @@ const SEEDS: Seed[] = [
   { name: "Sanjay Rout", phone: "+919777012121", channel: "whatsapp", status: "lost", lostReason: "Booked elsewhere", assignedTo: "u-sneha", ageH: 180, packageName: "Puri–Konark–Chilika 3N/4D", attribution: { source: "direct" } },
   { name: "Test Lead", phone: "+919999999999", channel: "website_form", status: "junk", junkReason: "Test", assignedTo: "u-rahul", ageH: 12, attribution: {} },
   { name: "Nikhil Jain", phone: "+919820099887", channel: "meta_form", status: "contacted", assignedTo: "u-rahul", ageH: 20, followUpInH: 4, packageName: "Puri Jagannath Darshan 2N/3D", tripType: "Pilgrimage", groupSize: "3", attribution: { source: "instagram", campaign: "IG – Puri Family – Dec", metaLeadId: "1203845555" } },
+  { name: "Bikash Behera", phone: "+919437011122", channel: "manual", foundVia: "Phone call", service: "cab", status: "new", assignedTo: "u-sneha", ageH: 0.8, groupSize: "5", pickupCity: "Bhubaneswar airport", dropCity: "Puri", preferredDate: "2026-12-12", pickupTime: "07:30", tripDays: 2, attribution: {}, answers: { "cr-people": "5", "cr-from": "Bhubaneswar airport", "cr-to": "Puri", "cr-date": "2026-12-12", "cr-time": "07:30", "cr-days": "2" } },
   { name: "Farhan Ali", phone: "+919433344455", channel: "meta_form", status: "new", assignedTo: "u-priya", ageH: 9, packageName: "Kolkata + Gangasagar 3N/4D", tripType: "Pilgrimage", attribution: { source: "instagram", campaign: "IG – Gangasagar Mela 2027", metaLeadId: "1203846666" } },
 ];
 
@@ -371,6 +402,7 @@ export function buildDemoData(now: number): { leads: Lead[]; activities: Activit
     const createdAt = now - ageH * H;
     const lead: Lead = {
       ...rest,
+      service: rest.service ?? "package",
       id,
       ref: `HP-2612-${String(42 + i).padStart(4, "0")}`,
       createdAt,
@@ -419,6 +451,7 @@ export function buildDemoData(now: number): { leads: Lead[]; activities: Activit
     const open = status === "negotiation" || status === "quotation_sent";
     leads.push({
       id,
+      service: "package",
       ref: `HP-${new Date(createdAt).toISOString().slice(2, 4)}${new Date(createdAt).toISOString().slice(5, 7)}-${String(i + 1).padStart(4, "0")}`,
       createdAt,
       channel: c.channel,
@@ -455,9 +488,10 @@ export function fillTemplate(t: string, lead: Lead, repName: string): string {
     .replaceAll("{ref}", lead.ref);
 }
 
-export function playbookMatches(pb: Playbook, lead: Lead): boolean {
+export function playbookMatches(pb: Playbook, lead: Pick<Lead, "channel" | "status" | "tripType" | "service">): boolean {
   if (!pb.active) return false;
   const c = pb.conditions;
+  if (c.services?.length && !c.services.includes(lead.service)) return false;
   if (c.channels.length && !c.channels.includes(lead.channel)) return false;
   if (c.statuses.length && !c.statuses.includes(lead.status)) return false;
   if (c.tripTypes.length && !(lead.tripType && c.tripTypes.includes(lead.tripType))) return false;

@@ -7,8 +7,8 @@
 
 :root {
   --radius: 0.625rem;
-  /* Page background behind the cards: light grey so white cards stand out */
-  --canvas: oklch(0.962 0.003 264);
+  /* Layers: grey sidebar | white header | grey page | white cards, each edged with --border */
+  --canvas: oklch(0.94 0.006 264);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -19,27 +19,49 @@
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.955 0 0);
+  --muted: oklch(0.955 0.003 264);
   --muted-foreground: oklch(0.51 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.875 0.006 264);
-  --input: oklch(0.85 0.006 264);
+  --border: oklch(0.83 0.009 264);
+  --input: oklch(0.82 0.008 264);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(1 0 0);
+  --sidebar: oklch(0.967 0.005 264);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.96 0.003 264);
+  --sidebar-accent: oklch(0.93 0.007 264);
   --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.875 0.006 264);
+  --sidebar-border: oklch(0.83 0.009 264);
   --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* Dropdowns, menus and dialogs lock page scrolling and pad <body> by the scrollbar's width.
+   On this site the scrollbar belongs to <html> (globals.css hides body's), so that padding
+   pushed the whole CRM sideways while a popup was open. In the CRM, keep the scrollbar's
+   space reserved, lock <html> instead, and drop the padding. */
+html:has(.crm) {
+  scrollbar-gutter: stable;
+}
+html:has(.crm):has(body[data-scroll-locked]) {
+  overflow: hidden;
+}
+body[data-scroll-locked]:has(.crm) {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* globals.css forces any element with an inline opacity to show until animations are ready
+   (html:not(.fm-ready) [style*="opacity"]). That also revealed the invisible checkbox Radix puts
+   inside forms for switches and checkboxes. Keep those hidden in the CRM. */
+html .crm [aria-hidden="true"][style*="opacity"] {
+  opacity: 0 !important;
 }
 
 @theme inline {
@@ -85,7 +107,8 @@
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
-    font-family: var(--font-crm, inherit);
+    /* Geist for Latin; Hindi (Devanagari) and Odia fall back to fonts that have them. */
+    font-family: var(--font-crm, ui-sans-serif), "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Oriya", "Noto Sans Odia", system-ui, sans-serif;
   }
   .crm {
     line-height: 1.5;

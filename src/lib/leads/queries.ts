@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { leadActivity, leadAnswers, leadAttribution, leads, playbookItems, playbooks, profiles, type LeadChannel, type LeadStatus } from "@/lib/db/schema";
+import { leadActivity, leadAnswers, leadAttribution, leads, playbookItems, playbooks, profiles, type LeadChannel, type LeadService, type LeadStatus } from "@/lib/db/schema";
 import type { Db } from "@/lib/db/types";
 import { istDayBounds } from "@/lib/time";
 import { OPEN_STATUSES, playbookMatches } from "./transitions";
@@ -13,6 +13,7 @@ const campaign = sql<string | null>`coalesce(${leadAttribution.utmCampaign}, ${l
 const assignee = alias(profiles, "assignee");
 
 export type LeadFilters = {
+  service?: LeadService;
   status?: LeadStatus[] | "open" | "closed";
   assignedTo?: string | "unassigned";
   channel?: LeadChannel[];
@@ -35,6 +36,7 @@ function whereFor(f: LeadFilters): SQL | undefined {
   if (f.assignedTo === "unassigned") parts.push(isNull(leads.assignedTo));
   else if (f.assignedTo) parts.push(eq(leads.assignedTo, f.assignedTo));
   if (f.channel?.length) parts.push(inArray(leads.channel, f.channel));
+  if (f.service) parts.push(eq(leads.service, f.service));
   if (f.campaign) parts.push(sql`${campaign} = ${f.campaign}`);
   if (f.createdFrom) parts.push(gte(leads.createdAt, f.createdFrom));
   if (f.createdTo) parts.push(lt(leads.createdAt, f.createdTo));
@@ -70,10 +72,16 @@ export async function getLeads(db: Db, f: LeadFilters = {}) {
       name: leads.name,
       phoneE164: leads.phoneE164,
       channel: leads.channel,
+      service: leads.service,
       status: leads.status,
       packageName: leads.packageName,
+      pickupCity: leads.pickupCity,
+      dropCity: leads.dropCity,
+      preferredDate: leads.preferredDate,
       travelMonth: leads.travelMonth,
       groupSize: leads.groupSize,
+      adults: leads.adults,
+      children: leads.children,
       budget: leads.budget,
       assignedTo: leads.assignedTo,
       assignedToName: assignee.name,

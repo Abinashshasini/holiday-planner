@@ -14,7 +14,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowUpDown, ChevronLeft, ChevronRight, Columns3, MessageCircle, MoreHorizontal, Phone, Search, SquareArrowOutUpRight } from "lucide-react";
 import { ContactActions, waLink } from "./contact-actions";
-import { CHANNEL_LABEL, STATUS_LABEL, fillTemplate, fmtDateTime, fmtPhone, timeAgo, type Channel, type Lead, type Status } from "./data";
+import { CHANNEL_LABEL, STATUS_LABEL, fillTemplate, fmtDateTime, fmtPhone, leadSummary, timeAgo, type Channel, type Lead, type Status } from "./data";
 import { ChannelBadge, NameAvatar, StatusBadge } from "./lead-badges";
 import { EmptyState } from "./page-header";
 import { useCrm } from "./store";
@@ -148,9 +148,9 @@ export function LeadsTable() {
       },
       {
         id: "packageName",
-        accessorFn: (l) => l.packageName ?? "",
+        accessorFn: (l) => leadSummary(l) ?? "",
         header: "Package",
-        cell: ({ row }) => <span className="block max-w-[220px] truncate">{row.original.packageName ?? "—"}</span>,
+        cell: ({ row }) => <span className="block max-w-[220px] truncate">{leadSummary(row.original) ?? "—"}</span>,
       },
       {
         id: "source",
@@ -401,7 +401,7 @@ export function LeadsTable() {
                       <StatusBadge status={l.status} />
                     </div>
                     <div className="text-muted-foreground mt-1 truncate text-xs">
-                      {l.packageName ?? "No package"} · {timeAgo(l.createdAt, now)}
+                      {leadSummary(l) ?? "No package"} · {timeAgo(l.createdAt, now)}
                     </div>
                   </div>
                   <ContactActions lead={l} compact />

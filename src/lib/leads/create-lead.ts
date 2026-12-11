@@ -1,11 +1,13 @@
 import "server-only";
-import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { leadActivity, leadAttribution, leadChannel, leads, refCounters, type Lead } from "@/lib/db/schema";
+import { leadActivity, leadAnswers, leadAttribution, leadChannel, leadService, leads, playbookItems, refCounters, type Lead } from "@/lib/db/schema";
 import type { Db } from "@/lib/db/types";
 import { normalizeIndianPhone } from "@/lib/phone";
 import { istYearMonth } from "@/lib/time";
-import { assignRep } from "./assign";
+import { formatTravellers } from "@/lib/trip";
+import { prepareAnswer } from "./answers";
+import { assignChosenRep, assignRep } from "./assign";
 
 /** Every lead in the CRM is created through createLead(): website, Meta webhook, CSV import, manual entry. */
 
@@ -56,6 +58,8 @@ export const attributionSchema = z
 
 export const createLeadSchema = z.object({
   channel: z.enum(leadChannel.enumValues),
+  /** Tour package (default) or car rental. */
+  service: z.enum(leadService.enumValues).default("package"),
   name: z.string().trim().min(1, "Name is required").max(120),
   phone: z.string().trim().min(1, "Phone is required"),
   email: z.string().trim().toLowerCase().email().max(200).optional().or(z.literal("").transform(() => undefined)),
@@ -64,6 +68,8 @@ export const createLeadSchema = z.object({
   packageSlug: optionalText(200),
   tripType: optionalText(60),
   groupSize: optionalText(60),
+  adults: z.number().int().min(0).max(500).optional(),
+  children: z.number().int().min(0).max(500).optional(),
   travelMonth: optionalText(60),
   preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   budget: optionalText(60),
@@ -72,6 +78,12 @@ export const createLeadSchema = z.object({
   consentAt: z.date().optional(),
   createdAt: z.date().optional(), // imports keep the original enquiry time
   attribution: attributionSchema.optional(),
+  /** Give the lead to this team member instead of the automatic rotation. */
+  assignTo: z.string().uuid().optional(),
+  /** The person adding it already spoke to the customer: save as Contacted with this follow-up. */
+  contacted: z.object({ nextFollowUpAt: z.date() }).optional(),
+  /** Call-guide answers taken on that call: playbook item id → value (same rules as the lead page). */
+  answers: z.record(z.string().uuid(), z.string().max(500)).optional(),
 });
 
 export type CreateLeadInput = z.input<typeof createLeadSchema>;
@@ -95,7 +107,7 @@ async function nextRefCode(tx: Db, at: Date): Promise<string> {
 }
 
 function describeEnquiry(i: z.output<typeof createLeadSchema>): string {
-  const bits = [CHANNEL_LABEL[i.channel], i.packageName, i.travelMonth && `travel ${i.travelMonth}`, i.groupSize && `group ${i.groupSize}`].filter(Boolean);
+  const bits = [CHANNEL_LABEL[i.channel], i.service === "cab" ? "Car rental" : undefined, i.packageName, i.travelMonth && `travel ${i.travelMonth}`, (i.adults != null || i.groupSize) && formatTravellers(i.adults, i.children, i.groupSize)].filter(Boolean);
   return bits.join(" · ") + (i.message ? ` — “${i.message.slice(0, 200)}”` : "");
 }
 
@@ -113,6 +125,9 @@ export async function createLead(db: Db, rawInput: CreateLeadInput, actorId: str
   const phoneE164 = normalizeIndianPhone(input.phone);
   if (!phoneE164) throw new LeadInputError("Enter a valid 10-digit Indian mobile number");
   const createdAt = input.createdAt ?? new Date();
+  if (input.contacted && input.contacted.nextFollowUpAt.getTime() < Date.now() - 60_000) {
+    throw new LeadInputError("The follow-up must be in the future.");
+  }
   const metaLeadId = input.attribution?.metaLeadId;
 
   const findByMetaId = async (tx: Db) => {
@@ -152,12 +167,30 @@ export async function createLead(db: Db, rawInput: CreateLeadInput, actorId: str
       }
 
       const refCode = await nextRefCode(tx, createdAt);
-      const assignment = await assignRep(tx);
+      const chosen = input.assignTo ? await assignChosenRep(tx, input.assignTo) : null;
+      if (input.assignTo && !chosen) throw new LeadInputError("Choose an active team member.");
+      const assignment = chosen ?? (await assignRep(tx));
+
+      // Answers taken on the call: check them all before writing anything.
+      const prepared: { itemId: string; stored: string; field: Partial<typeof leads.$inferInsert> | null; log: string }[] = [];
+      const answerIds = Object.keys(input.answers ?? {}).filter((id) => input.answers![id].trim());
+      if (answerIds.length) {
+        const items = await tx.select().from(playbookItems).where(inArray(playbookItems.id, answerIds));
+        for (const id of answerIds) {
+          const item = items.find((i) => i.id === id);
+          if (!item) throw new LeadInputError("A call-guide question no longer exists; reload the page.");
+          const p = prepareAnswer(item, input.answers![id]);
+          if (!p.ok) throw new LeadInputError(`${item.text}: ${p.error}`);
+          if (p.stored) prepared.push({ itemId: id, ...p });
+        }
+      }
+      const fromAnswers = Object.assign({}, ...prepared.map((p) => p.field ?? {})) as Partial<typeof leads.$inferInsert>;
 
       const [lead] = await tx
         .insert(leads)
         .values({
           refCode,
+          service: input.service,
           channel: input.channel,
           foundVia: input.foundVia,
           name: input.name,
@@ -167,12 +200,18 @@ export async function createLead(db: Db, rawInput: CreateLeadInput, actorId: str
           packageSlug: input.packageSlug,
           tripType: input.tripType,
           groupSize: input.groupSize,
+          adults: input.adults,
+          children: input.children,
           travelMonth: input.travelMonth,
           preferredDate: input.preferredDate,
           budget: input.budget,
           message: input.message,
           formAnswers: input.formAnswers ?? {},
-          status: "new",
+          ...fromAnswers,
+          status: input.contacted ? "contacted" : "new",
+          firstContactedAt: input.contacted ? createdAt : null,
+          lastContactedAt: input.contacted ? createdAt : null,
+          nextFollowUpAt: input.contacted?.nextFollowUpAt ?? null,
           assignedTo: assignment.repId,
           duplicateOf: recent?.id ?? null,
           consentAt: input.consentAt,
@@ -180,6 +219,10 @@ export async function createLead(db: Db, rawInput: CreateLeadInput, actorId: str
           updatedAt: createdAt,
         })
         .returning();
+
+      if (prepared.length) {
+        await tx.insert(leadAnswers).values(prepared.map((p) => ({ leadId: lead.id, itemId: p.itemId, value: p.stored, answeredBy: actorId, answeredAt: createdAt })));
+      }
 
       if (input.attribution && Object.values(input.attribution).some((v) => v !== undefined)) {
         await tx.insert(leadAttribution).values({ leadId: lead.id, ...input.attribution });
@@ -197,12 +240,39 @@ export async function createLead(db: Db, rawInput: CreateLeadInput, actorId: str
           leadId: lead.id,
           actorId: null,
           type: "assign",
-          body: assignment.repId
-            ? `Assigned to ${assignment.repName}${assignment.overloaded ? " (everyone is at the new-lead cap)" : ""}`
-            : "Not assigned: nobody is in the lead rotation",
-          meta: { overloaded: assignment.overloaded },
+          body: chosen
+            ? `Assigned to ${assignment.repName} (chosen when adding)`
+            : assignment.repId
+              ? `Assigned to ${assignment.repName}${assignment.overloaded ? " (everyone is at the new-lead cap)" : ""}`
+              : "Not assigned: nobody is in the lead rotation",
+          meta: { overloaded: assignment.overloaded, chosen: Boolean(chosen) },
           createdAt: new Date(createdAt.getTime() + 1),
         },
+        ...(prepared.length
+          ? [
+              {
+                leadId: lead.id,
+                actorId,
+                type: "answer" as const,
+                body: `Call guide on the first call:\n${prepared.map((p) => p.log).join("\n")}`,
+                meta: { itemIds: prepared.map((p) => p.itemId) },
+                createdAt: new Date(createdAt.getTime() + 3),
+              },
+            ]
+          : []),
+        ...(input.contacted
+          ? [
+              {
+                leadId: lead.id,
+                actorId,
+                type: "status" as const,
+                body: "New → Contacted (spoke to them when adding the lead)",
+                fromStatus: "new" as const,
+                toStatus: "contacted" as const,
+                createdAt: new Date(createdAt.getTime() + 4),
+              },
+            ]
+          : []),
         ...(recent
           ? [
               {

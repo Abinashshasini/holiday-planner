@@ -96,6 +96,7 @@ export default function ImportPage() {
       if (!r.phone) return;
       addLead({
         channel: "meta_form",
+        service: "package",
         status: "new",
         name: r.name,
         phone: r.phone,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, CheckCircle2, ChevronDown, Clock, MoreHorizontal, PhoneCall, Trash2, XCircle } from "lucide-react";
+import { ArrowLeft, Car, Check, CheckCircle2, ChevronDown, Clock, MoreHorizontal, PhoneCall, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { ContactActions } from "./contact-actions";
 import {
@@ -20,10 +20,11 @@ import {
   timeAgo,
   type Lead,
   type LeadField,
-  type PlaybookItem,
   type Status,
 } from "./data";
+import { GuideItems, answerable, useLeadAnswersOrNull } from "./call-guide";
 import { FollowUpPicker } from "./follow-up-picker";
+import { LanguageSwitch, useGuideLanguage } from "./guide-language";
 import { ChannelBadge, NameAvatar, StatusBadge } from "./lead-badges";
 import { EmptyState } from "./page-header";
 import { useCrm } from "./store";
@@ -39,6 +40,7 @@ import { Separator } from "./ui/separator";
 import { Switch } from "./ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Textarea } from "./ui/textarea";
+import { formatTravellers, parseCount, travelMonthOptions } from "@/lib/trip";
 import { cn } from "@/lib/utils";
 
 const DOT: Record<string, string> = {
@@ -71,37 +73,6 @@ function Pipeline({ status }: { status: Status }) {
   );
 }
 
-function QuestionInput({ item, lead }: { item: PlaybookItem; lead: Lead }) {
-  const { setAnswer } = useCrm();
-  const saved = lead.answers[item.id] ?? "";
-  const [draft, setDraft] = useState(saved);
-  const save = (v: string) => {
-    if (v.trim() && v !== saved) setAnswer(lead, item.id, item.text, v.trim(), item.mapsTo);
-  };
-  if (item.answerType === "choice" && item.options) {
-    return (
-      <div className="flex flex-wrap gap-2" role="group" aria-label={item.text}>
-        {item.options.map((o) => (
-          <Button key={o} type="button" size="sm" variant={saved === o ? "default" : "outline"} aria-pressed={saved === o} onClick={() => save(o)}>
-            {o}
-          </Button>
-        ))}
-      </div>
-    );
-  }
-  return (
-    <Input
-      aria-label={item.text}
-      type={item.answerType === "number" ? "number" : item.answerType === "date" ? "date" : "text"}
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => save(draft)}
-      onKeyDown={(e) => e.key === "Enter" && save(draft)}
-      placeholder="Type the answer — saves when you leave the field"
-    />
-  );
-}
-
 function DetailList({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
     <dl className="grid grid-cols-[minmax(0,110px)_1fr] gap-x-4 gap-y-2.5 text-sm">
@@ -118,6 +89,9 @@ function DetailList({ rows }: { rows: [string, React.ReactNode][] }) {
 export function LeadDetail({ id }: { id: string }) {
   const { leads, activities, me, reps, repName, now, playbooks, settings, updateLead, changeStatus, addActivity } = useCrm();
   const lead = leads.find((l) => l.id === id);
+  const [monthOptions] = useState(() => travelMonthOptions());
+  const [guideLang, setGuideLang] = useGuideLanguage();
+  const leadAnswers = useLeadAnswersOrNull(lead);
 
   const [note, setNote] = useState("");
   const [pendingCall, setPendingCall] = useState(false);
@@ -165,7 +139,7 @@ export function LeadDetail({ id }: { id: string }) {
   const forward = next.filter((s) => s !== "lost" && s !== "junk");
   const isOpen = !["booked", "lost", "junk"].includes(lead.status);
   const a = lead.attribution;
-  const questions = matching.flatMap((p) => p.items).filter((i) => i.kind === "question");
+  const questions = answerable(matching);
   const answered = questions.filter((q) => lead.answers[q.id]).length;
 
   const startMove = (to: Status) => {
@@ -238,6 +212,11 @@ export function LeadDetail({ id }: { id: string }) {
                 <span className="text-foreground font-medium">{fmtPhone(lead.phone)}</span>
                 <span>{lead.ref}</span>
                 <ChannelBadge channel={lead.channel} />
+                {lead.service === "cab" ? (
+                  <Badge variant="outline" className="gap-1 border-sky-200 bg-sky-50 text-sky-800">
+                    <Car className="size-3" /> Car rental
+                  </Badge>
+                ) : null}
                 <span>Created {timeAgo(lead.createdAt, now)}</span>
               </div>
               {isOpen && lead.nextFollowUpAt ? (
@@ -348,40 +327,27 @@ export function LeadDetail({ id }: { id: string }) {
             {matching.length === 0 ? (
               <EmptyState title="No playbook for this lead">Playbooks match by channel, trip type and status.</EmptyState>
             ) : (
-              matching.map((pb) => (
-                <Card key={pb.id}>
-                  <CardHeader>
-                    <CardTitle>{pb.name}</CardTitle>
-                    <CardDescription>Answers save automatically and fill in the trip details.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <ol className="grid gap-5">
-                      {pb.items.map((it) =>
-                        it.kind === "section" ? (
-                          <li key={it.id} className="bg-muted/60 rounded-lg border-l-2 border-l-zinc-300 px-4 py-3 text-sm">
-                            {it.text.replaceAll("{name}", lead.name.split(" ")[0]).replaceAll("{package}", lead.packageName ?? "tour")}
-                          </li>
-                        ) : (
-                          <li key={it.id} className="grid gap-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-medium">{it.text}</span>
-                              {lead.answers[it.id] ? <Check className="size-4 text-emerald-600" aria-label="Answered" /> : null}
-                              {it.requiredFor ? (
-                                <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-800">
-                                  Needed for {STATUS_LABEL[it.requiredFor]}
-                                </Badge>
-                              ) : null}
-                              {it.mapsTo ? <span className="text-muted-foreground text-xs">→ {FIELD_LABEL[it.mapsTo]}</span> : null}
-                            </div>
-                            {it.tip ? <p className="text-muted-foreground text-xs">Tip: {it.tip}</p> : null}
-                            <QuestionInput key={`${it.id}-${lead.answers[it.id] ?? ""}`} item={it} lead={lead} />
-                          </li>
-                        ),
-                      )}
-                    </ol>
-                  </CardContent>
-                </Card>
-              ))
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-muted-foreground text-sm">Answers save automatically and fill in the trip details.</p>
+                  <LanguageSwitch value={guideLang} onChange={setGuideLang} size="sm" />
+                </div>
+                {matching.map((pb) => (
+                  <Card key={pb.id}>
+                    <CardHeader>
+                      <CardTitle>{pb.name}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <GuideItems
+                        pb={pb}
+                        lang={guideLang}
+                        answers={leadAnswers}
+                        vars={{ name: lead.name, package: lead.packageName, rep: lead.assignedTo ? repName(lead.assignedTo) : me.name, ref: lead.ref, helpline: settings.businessPhone }}
+                      />
+                    </CardContent>
+                  </Card>
+                ))}
+              </>
             )}
           </TabsContent>
 
@@ -412,7 +378,7 @@ export function LeadDetail({ id }: { id: string }) {
                   {timeline.map((ev) => (
                     <li key={ev.id} className="relative">
                       <span className={cn("ring-background absolute top-1.5 -left-[29px] size-2.5 rounded-full ring-4", DOT[ev.type] ?? "bg-zinc-400")} aria-hidden="true" />
-                      <p className="text-sm">{ev.body}</p>
+                      <p className="text-sm whitespace-pre-line">{ev.body}</p>
                       <p className="text-muted-foreground mt-0.5 text-xs">
                         {repName(ev.actorId)} · {fmtDateTime(ev.at)}
                       </p>
@@ -428,7 +394,7 @@ export function LeadDetail({ id }: { id: string }) {
         <div className="grid content-start gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>Trip details</CardTitle>
+              <CardTitle>{lead.service === "cab" ? "Car booking" : "Trip details"}</CardTitle>
               <CardAction>
                 <Button variant="ghost" size="sm" onClick={() => setEditTrip((v) => !v)}>
                   {editTrip ? "Done" : "Edit"}
@@ -436,7 +402,11 @@ export function LeadDetail({ id }: { id: string }) {
               </CardAction>
             </CardHeader>
             <CardContent className="grid gap-4">
-              {editTrip ? (
+              {editTrip && lead.service === "cab" ? (
+                <p className="text-muted-foreground text-sm">
+                  Change the car details in the <strong>Call guide</strong> tab; answers there update this box.
+                </p>
+              ) : editTrip ? (
                 <div className="grid gap-3">
                   <div className="grid gap-2">
                     <Label>Package</Label>
@@ -468,7 +438,45 @@ export function LeadDetail({ id }: { id: string }) {
                       </SelectContent>
                     </Select>
                   </div>
-                  {(["travelMonth", "groupSize", "budget", "hotelCategory", "pickupCity"] as LeadField[]).map((f) => (
+                  <div className="grid gap-2">
+                    <Label>Travel month</Label>
+                    <Select value={lead.travelMonth ?? ""} onValueChange={(v) => updateLead(lead.id, { travelMonth: v })}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Not decided" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(lead.travelMonth && !monthOptions.includes(lead.travelMonth) ? [lead.travelMonth, ...monthOptions] : monthOptions).map((m) => (
+                          <SelectItem key={m} value={m}>
+                            {m}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(["adults", "children"] as const).map((k) => (
+                      <div key={k} className="grid gap-2">
+                        <Label htmlFor={`f-${k}`}>{k === "adults" ? "Adults" : "Children"}</Label>
+                        <Input
+                          id={`f-${k}`}
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          max={500}
+                          placeholder="0"
+                          value={lead[k] ?? ""}
+                          onChange={(e) => {
+                            const n = parseCount(e.target.value.replace(/\D/g, "").slice(0, 3));
+                            updateLead(lead.id, { [k]: n === undefined || Number.isNaN(n) ? undefined : n });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  {lead.groupSize && lead.adults == null ? (
+                    <p className="text-muted-foreground text-xs">From the form: “{lead.groupSize}”</p>
+                  ) : null}
+                  {(["budget", "hotelCategory", "pickupCity"] as LeadField[]).map((f) => (
                     <div key={f} className="grid gap-2">
                       <Label htmlFor={`f-${f}`}>{FIELD_LABEL[f]}</Label>
                       <Input id={`f-${f}`} value={lead[f] ?? ""} onChange={(e) => updateLead(lead.id, { [f]: e.target.value } as Partial<Lead>)} />
@@ -477,15 +485,26 @@ export function LeadDetail({ id }: { id: string }) {
                 </div>
               ) : (
                 <DetailList
-                  rows={[
+                  rows={
+                    lead.service === "cab"
+                      ? [
+                          ["Date", lead.preferredDate],
+                          ["Time", lead.pickupTime],
+                          ["From", lead.pickupCity],
+                          ["To", lead.dropCity],
+                          ["People", lead.groupSize],
+                          ["Days", lead.tripDays ? String(lead.tripDays) : undefined],
+                        ]
+                      : [
                     ["Package", lead.packageName],
                     ["Trip type", lead.tripType],
                     ["Travel month", lead.travelMonth],
-                    ["Group size", lead.groupSize],
+                    ["Travellers", formatTravellers(lead.adults, lead.children, lead.groupSize) || undefined],
                     ["Budget", lead.budget],
                     ["Hotel", lead.hotelCategory],
                     ["Pickup", lead.pickupCity],
-                  ]}
+                        ]
+                  }
                 />
               )}
               {lead.message ? <p className="bg-muted/60 rounded-lg px-3 py-2 text-sm">“{lead.message}”</p> : null}
