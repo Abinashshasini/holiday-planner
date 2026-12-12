@@ -1,105 +1,74 @@
-import React from "react";
-import { Metadata } from "next";
-import PackagesClient from "./PackagesClient";
+import type { Metadata } from "next";
 import { getAllPackages } from "@/sanity/queries";
+import { Band } from "@/components/site/Band";
+import PageIntro, { JsonLd } from "@/components/site/PageIntro";
+import PackageCard from "@/components/site/PackageCard";
+import { ContactBand } from "@/components/home/HomeSections";
+import { PHONE_DISPLAY, SITE_URL, telLink, PAGE_IMAGES } from "@/components/site/data";
 
-const SITE_URL = "https://www.holidayplanner.agency";
+export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Odisha Tour Packages 2026 — Budget to Luxury",
-  description:
-    "10+ curated Odisha tour packages from ₹4,999. Puri, Konark, Chilika, Daringbadi & more. Budget to luxury options. Book with Holiday Planner!",
-  keywords: [
-    "Odisha tour packages",
-    "Puri tour package",
-    "Konark Sun Temple package",
-    "Daringbadi tour",
-    "Bhubaneswar city tour",
-    "Odisha tribal tours",
-    "Chilika Lake tour",
-    "budget Odisha trip",
-    "luxury Odisha tour",
-    "Golden Triangle Odisha",
-    "Odisha tour packages with price",
-    "family tour Odisha",
-    "couple tour Odisha",
-    "weekend getaway Odisha",
-  ],
-  alternates: { canonical: "/packages" },
-  openGraph: {
-    title:
-      "Best Odisha Tour Packages 2026 — Budget & Luxury Trips | Holiday Planner",
-    description:
-      "Curated Odisha tour packages with flexible itineraries from ₹4,999. Explore temples, beaches, wildlife & tribal culture.",
-    url: "https://www.holidayplanner.agency/packages",
-    type: "website",
-    siteName: "Holiday Planner",
-    locale: "en_IN",
-    images: [
-      {
-        url: "https://www.holidayplanner.agency/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Odisha Tour Packages — Holiday Planner",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Odisha Tour Packages 2026 — Budget to Luxury",
-    description:
-      "10+ curated Odisha tour packages from ₹4,999. Puri, Konark, Chilika, Daringbadi & more. Budget to luxury options. Book with Holiday Planner!",
-    images: ["https://www.holidayplanner.agency/og-image.jpg"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const packages = await getAllPackages().catch(() => []);
+  const prices = packages.map((p) => p.discountedPrice ?? p.originalPrice).filter((n): n is number => n != null);
+  const from = prices.length ? `from ₹${Math.min(...prices).toLocaleString("en-IN")}` : "";
+  const description = `${packages.length || "Our"} Odisha and Gangasagar tour packages${from ? ` ${from}` : ""}: Puri, Konark, Chilika, Satkosia and more. Hotel, car and darshan help included. Every plan can be changed.`.replace(/\s+/g, " ");
+  return {
+    title: "Odisha & Gangasagar Tour Packages with Prices",
+    description,
+    alternates: { canonical: "/packages" },
+    openGraph: { url: `${SITE_URL}/packages`, title: "Odisha & Gangasagar Tour Packages | Holiday Planner", description },
+  };
+}
 
 export default async function PackagesPage() {
   const packages = await getAllPackages().catch(() => []);
 
-  const jsonLd = {
+  const listJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Odisha Tour Packages",
+    name: "Odisha and Gangasagar tour packages",
     url: `${SITE_URL}/packages`,
     numberOfItems: packages.length,
-    itemListElement: packages.map((pkg, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      url: `${SITE_URL}/packages/${pkg.slug.current}`,
-      name: pkg.title,
-    })),
-  };
-
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Tour Packages",
-        item: `${SITE_URL}/packages`,
-      },
-    ],
+    itemListElement: packages.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/packages/${p.slug.current}`, name: p.title })),
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      <JsonLd data={listJsonLd} />
+      <PageIntro
+        next="cream"
+        crumbs={[{ name: "Tour packages", href: "/packages" }]}
+        eyebrow={packages.length ? `${packages.length} packages · every plan can be changed` : "Every plan can be changed"}
+        title="Tour packages"
+        image={PAGE_IMAGES.packages}
+        lead={<p>Price per person, two people sharing a room. Hotel, car with driver and darshan help are included; each package lists exactly what is and isn&rsquo;t.</p>}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <PackagesClient packages={packages} />
+
+      <Band tone="cream" next="ink" shape="hills" aria-label="All packages">
+        <div className="mx-auto max-w-[1200px] px-5 pt-4 pb-14 md:px-6">
+        {packages.length ? (
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {packages.map((p) => (
+              <li key={p._id} className="flex">
+                <PackageCard pkg={p} headingLevel={2} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-2xl bg-paper p-6">Packages are loading slowly right now. Call {PHONE_DISPLAY} and we&rsquo;ll tell you about them.</p>
+        )}
+        <p className="mt-8 rounded-2xl bg-paper px-[22px] py-[18px] text-[#3F3B35]">
+          Want different days, hotels or places?{" "}
+          <a href={telLink} className="font-semibold underline underline-offset-4">
+            Call {PHONE_DISPLAY}
+          </a>{" "}
+          and we&rsquo;ll build a plan for your dates and budget.
+        </p>
+        </div>
+      </Band>
+
+      <ContactBand />
     </>
   );
 }

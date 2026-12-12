@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
-   CRM (/admin) — shadcn/ui theme tokens
+   Dashboard (/dashboard) — shadcn/ui theme tokens
    Variable names (--background, --primary, …) are not used by the public
-   site, and the base rules below only touch the CRM root (.crm) and
+   site, and the base rules below only touch the dashboard root (.crm) and
    shadcn elements ([data-slot]), so the website's look is unchanged.
    ═══════════════════════════════════════════════════════════════ */
 

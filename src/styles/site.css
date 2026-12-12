@@ -1,0 +1,137 @@
+/* ═══════════════════════════════════════════════════════════════
+   Public website — "calm & premium" theme
+   Warm off-white ground, deep ink text, one saffron accent.
+   Colours are checked for WCAG AA contrast on their backgrounds.
+   ═══════════════════════════════════════════════════════════════ */
+
+@theme {
+  --color-ink: #1b1a17; /* text, dark buttons */
+  --color-cream: #f6f3ee; /* page ground */
+  --color-paper: #efe9df; /* soft panels */
+  --color-line: #e4ded4; /* borders */
+  --color-line-strong: #d9d2c6;
+  --color-body: #4f4b44; /* paragraph text: 8.3:1 on cream */
+  --color-soft: #5f5b53; /* secondary text: 6.2:1 on cream */
+  --color-saffron: #c8641e; /* accent marks (non-text or large text) */
+  --color-saffron-deep: #a9531a; /* accent text: 5.0:1 on cream */
+  --color-saffron-light: #f2b872; /* accent on dark photos */
+  --color-saffron-wash: #fbebd9;
+
+  --font-serif: var(--font-display), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-main), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Rotating place name in the hero headline (pure CSS, no JavaScript).
+   The names are drawn by ::before, so the heading's real text stays "Your Odisha trip…"
+   for search engines and screen readers (the span holds a visually hidden "Odisha"). */
+.hp-words {
+  position: relative;
+  display: inline-block;
+  height: 1.08em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.hp-words::before {
+  content: "Puri\A Konark\A Chilika\A Gangasagar\A Puri";
+  display: block;
+  white-space: pre;
+  line-height: 1.08em;
+  animation: hp-words 10s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+@keyframes hp-words {
+  0%, 20% { transform: translateY(0); }
+  25%, 45% { transform: translateY(-1.08em); }
+  50%, 70% { transform: translateY(-2.16em); }
+  75%, 95% { transform: translateY(-3.24em); }
+  100% { transform: translateY(-4.32em); }
+}
+
+.hp-pulse { animation: hp-pulse 1.6s ease-out infinite; }
+@keyframes hp-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0.7); }
+  100% { box-shadow: 0 0 0 10px rgb(74 222 128 / 0); }
+}
+
+.hp-marquee { display: flex; width: max-content; animation: hp-marquee 45s linear infinite; }
+@keyframes hp-marquee { to { transform: translateX(-50%); } }
+.hp-outline { color: transparent; -webkit-text-stroke: 1.5px var(--color-ink); }
+
+.hp-glass {
+  background: rgb(255 255 255 / 0.12);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgb(255 255 255 / 0.3);
+}
+
+/* Hover lift and photo zoom: transform only, so they never trigger layout. */
+.hp-lift { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+@media (hover: hover) {
+  .hp-lift:hover { transform: translateY(-6px); box-shadow: 0 18px 40px -18px rgb(27 26 23 / 0.35); }
+  .hp-zoom img { transition: transform 0.6s ease; }
+  .hp-zoom:hover img { transform: scale(1.05); }
+}
+
+/* Visible keyboard focus everywhere on the public site. */
+.site :focus-visible {
+  outline: 3px solid var(--color-saffron);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* On the homepage the header sits over the hero photo. */
+.site[data-home] .site-header,
+.site:has(.hp-photo-top) .site-header {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  background: transparent;
+  border-color: transparent;
+  color: #fff;
+}
+.site:has(.hp-photo-top) .site-header .hdr-cta,
+.site[data-home] .site-header .hdr-cta { background: #fff; color: var(--color-ink); }
+
+/* Keep the mobile call / WhatsApp bar from covering the footer. */
+@media (max-width: 767px) {
+  .site { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-words::before, .hp-pulse, .hp-marquee { animation: none; }
+  .hp-lift, .hp-zoom img { transition: none; }
+}
+
+/* Slow zoom on page hero photos (only when motion is welcome). */
+@media (prefers-reduced-motion: no-preference) {
+  .hp-kenburns { animation: hp-kenburns 18s ease-out both; }
+  @keyframes hp-kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
+}
+
+/* Glass chips that link to sections of a page, used inside photo heroes. */
+.hp-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; font-weight: 500; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.28); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.hp-chip:hover { background: rgb(255 255 255 / 0.22); }
+
+/* Sections on the dark background: lighten the muted text and hairlines inside them. */
+.hp-on-ink :is(.text-soft, .text-body):not(.bg-white *) { color: #cfc8bc; }
+.hp-on-ink .border-line, .hp-on-ink .border-line-strong { border-color: #3d3a34; }
+.hp-on-ink .bg-white { color: var(--color-ink); }
+
+/* Long-form text: blog posts, city guides, legal pages. */
+.hp-prose { color: var(--color-body); font-size: 1.0625rem; line-height: 1.75; }
+.hp-prose > * + * { margin-top: 1.1em; }
+.hp-prose section > * + * { margin-top: 0.8em; }
+.hp-prose h2 { margin-top: 2.2em; font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.2; font-weight: 500; color: var(--color-ink); }
+.hp-prose h3 { margin-top: 1.8em; font-size: 1.2rem; font-weight: 600; color: var(--color-ink); }
+.hp-prose h2 + *, .hp-prose h3 + * { margin-top: 0.6em; }
+.hp-prose strong { color: var(--color-ink); font-weight: 600; }
+.hp-prose a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-saffron-light); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.hp-prose a:hover { text-decoration-color: var(--color-saffron); }
+.hp-prose ul, .hp-prose ol { padding-left: 1.3em; }
+.hp-prose ul { list-style: disc; }
+.hp-prose ol { list-style: decimal; }
+.hp-prose li + li { margin-top: 0.4em; }
+.hp-prose li::marker { color: var(--color-saffron); }
+.hp-prose blockquote { border-left: 3px solid var(--color-saffron-light); padding-left: 1em; font-family: var(--font-serif); font-size: 1.2rem; color: var(--color-ink); }
+.hp-prose table { width: 100%; border-collapse: collapse; font-size: 0.95rem; display: block; overflow-x: auto; }
+.hp-prose th, .hp-prose td { border-bottom: 1px solid var(--color-line); padding: 0.6em 0.8em; text-align: left; }
+.hp-prose img { border-radius: 16px; }

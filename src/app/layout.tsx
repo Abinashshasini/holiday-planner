@@ -1,28 +1,39 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ConditionalShell from "@/components/ConditionalShell";
-import { Oswald, Outfit, JetBrains_Mono } from "next/font/google";
+import Analytics from "@/components/site/Analytics";
+import Tracking from "@/components/site/Tracking";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
+import MobileActionBar from "@/components/site/MobileActionBar";
+import { ADDRESS, EMAIL, PHONE_E164, SITE_NAME, SITE_URL } from "@/components/site/data";
+import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 
-const oswald = Oswald({
+// Headings: Fraunces (variable weight). Body: Inter. Self-hosted by next/font, so no
+// request to Google from the visitor's browser and no layout shift when they load.
+// The old pages use --font-display / --font-main too, so they pick up the new fonts as well.
+const fraunces = Fraunces({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-display",
 });
 
-const outfit = Outfit({
+const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-main",
 });
 
+// Only a few old pages use the mono font: don't preload it everywhere.
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-mono",
+  preload: false,
 });
 
-// Font for the CRM (/admin) only. Not preloaded, so public pages don't download it.
+// Font for the dashboard (/dashboard) only. Not preloaded, so public pages don't download it.
 const geist = localFont({
   src: "./fonts/GeistVF.woff",
   variable: "--font-crm",
@@ -31,218 +42,110 @@ const geist = localFont({
   preload: false,
 });
 
-const SITE_URL = "https://www.holidayplanner.agency";
-const SITE_NAME = "Holiday Planner";
+const DESCRIPTION =
+  "Odisha and Gangasagar tour packages and cars with driver from Bhubaneswar. Tell us your dates and get a day-by-day plan with one clear price on WhatsApp within an hour.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Holiday Planner | #1 Travel Agency & Car Rental in Odisha",
+    default: "Holiday Planner | Odisha & Gangasagar Tours, Car Rental in Bhubaneswar",
     template: "%s | Holiday Planner",
   },
-  description:
-    "Discover Odisha with curated tour packages, premium car rentals, and luxury vehicles. Book your dream trip with Holiday Planner — Bhubaneswar's most trusted travel partner with 500+ happy travelers and 4.8★ Google rating. Explore Puri, Konark, Chilika, Daringbadi & more.",
-  keywords: [
-    "Odisha tours",
-    "car rental Bhubaneswar",
-    "Puri tour package",
-    "Odisha travel planner",
-    "tempo traveller Bhubaneswar",
-    "luxury car rental Odisha",
-    "Odisha tourism",
-    "Bhubaneswar car hire",
-    "Konark Sun Temple tour",
-    "Chilika Lake trip",
-    "Daringbadi tour package",
-    "Odisha holiday packages",
-    "best travel agency Odisha",
-    "Bhubaneswar to Puri cab",
-    "Odisha pilgrimage tour",
-    "wedding car rental Bhubaneswar",
-    "group tour Odisha",
-  ],
-  authors: [{ name: SITE_NAME, url: SITE_URL }],
-  creator: SITE_NAME,
-  publisher: SITE_NAME,
-  metadataBase: new URL(SITE_URL),
-  alternates: {
-    canonical: "/",
-  },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Holiday Planner | #1 Travel Agency & Car Rental in Odisha",
-    description:
-      "Discover Odisha with curated tour packages, premium car rentals, and luxury vehicles. Bhubaneswar's most trusted travel partner.",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Holiday Planner — Explore Odisha with curated tours and premium car rentals",
-      },
-    ],
-    locale: "en_IN",
     type: "website",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    url: SITE_URL,
+    title: "Holiday Planner | Odisha & Gangasagar Tours",
+    description: DESCRIPTION,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Holiday Planner | #1 Travel Agency & Car Rental in Odisha",
-    description:
-      "Discover Odisha with curated tour packages, premium car rentals, and luxury vehicles.",
-    images: ["/og-image.jpg"],
-    creator: "@holidayplannerodisha",
-  },
+  twitter: { card: "summary_large_image" },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
-  verification: {
-    // Add your Google Search Console verification code here
-    // google: 'your-verification-code',
-  },
+  formatDetection: { telephone: false },
   category: "travel",
 };
 
-// JSON-LD structured data for the whole site
-const jsonLd = {
+export const viewport: Viewport = {
+  themeColor: "#F6F3EE",
+  width: "device-width",
+  initialScale: 1,
+};
+
+// Who we are, for search engines. Facts only: no ratings here (Google ignores self-published ones).
+const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "TravelAgency",
+  "@id": `${SITE_URL}/#business`,
   name: SITE_NAME,
   url: SITE_URL,
-  logo: `${SITE_URL}/og-image.jpg`,
-  image: `${SITE_URL}/og-image.jpg`,
-  description:
-    "Bhubaneswar's most trusted travel agency offering curated Odisha tour packages, premium car rentals, tempo travellers, and luxury wedding cars.",
-  telephone: "+91-9861151591",
-  email: "holidayplannertravel@gmail.com",
+  logo: `${SITE_URL}/icon.png`,
+  image: `${SITE_URL}/opengraph-image`,
+  description: DESCRIPTION,
+  telephone: PHONE_E164,
+  email: EMAIL,
+  foundingDate: "2016",
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Bhubaneswar",
-    addressRegion: "Odisha",
-    addressCountry: "IN",
+    streetAddress: ADDRESS.street,
+    addressLocality: ADDRESS.city,
+    addressRegion: ADDRESS.region,
+    postalCode: ADDRESS.postalCode,
+    addressCountry: ADDRESS.country,
   },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 20.2961,
-    longitude: 85.8245,
-  },
-  areaServed: {
-    "@type": "State",
-    name: "Odisha",
-  },
-  priceRange: "$$",
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    reviewCount: "500",
-    bestRating: "5",
-    worstRating: "1",
-  },
-  sameAs: [
-    "https://www.instagram.com/holidayplannerodisha",
-    "https://wa.me/917978065576",
+  areaServed: [
+    { "@type": "State", name: "Odisha" },
+    { "@type": "Place", name: "Gangasagar, West Bengal" },
   ],
   openingHoursSpecification: {
     "@type": "OpeningHoursSpecification",
-    dayOfWeek: [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-      "Sunday",
-    ],
-    opens: "00:00",
-    closes: "23:59",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    opens: "09:00",
+    closes: "21:00",
   },
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: "Odisha Tour Packages & Car Rentals",
-    itemListElement: [
-      {
-        "@type": "Offer",
-        itemOffered: { "@type": "Service", name: "Odisha Tour Packages" },
-      },
-      {
-        "@type": "Offer",
-        itemOffered: { "@type": "Service", name: "Car Rental Bhubaneswar" },
-      },
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Tempo Traveller Booking Odisha",
-        },
-      },
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Luxury & Wedding Car Rental",
-        },
-      },
-    ],
-  },
+  priceRange: "₹₹",
+  sameAs: ["https://www.instagram.com/holidayplannerodisha"],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: SITE_NAME,
+  url: SITE_URL,
+  inLanguage: "en-IN",
+  publisher: { "@id": `${SITE_URL}/#business` },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en-IN"
-      className={`${oswald.variable} ${outfit.variable} ${jetbrainsMono.variable} ${geist.variable} scroll-smooth`}
-    >
+    <html lang="en-IN" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable} ${geist.variable}`}>
       <head>
-        {/* Mark document JS-ready before first paint so Framer Motion
-            animations work normally. Without JS (crawlers, SSG preview),
-            the fm-ready class is never added and the CSS fallback in
-            globals.css makes all animated content visible. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `document.documentElement.classList.add('fm-ready')`,
-          }}
-        />
-        <link rel="preconnect" href="https://res.cloudinary.com" />
-        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
-        <link rel="preconnect" href="https://cdn.sanity.io" />
-        <link rel="dns-prefetch" href="https://cdn.sanity.io" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: SITE_NAME,
-              url: SITE_URL,
-              potentialAction: {
-                "@type": "SearchAction",
-                target: {
-                  "@type": "EntryPoint",
-                  urlTemplate: `${SITE_URL}/packages?q={search_term_string}`,
-                },
-                "query-input": "required name=search_term_string",
-              },
-            }),
-          }}
-        />
+        {/* Old pages use Framer Motion; this lets their CSS fallback show content without JavaScript. */}
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('fm-ready')` }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
       </head>
       <body>
-        <ConditionalShell>{children}</ConditionalShell>
+        <ConditionalShell
+          header={<SiteHeader />}
+          footer={<SiteFooter />}
+          actionBar={<MobileActionBar />}
+          extras={
+            <>
+              <Analytics />
+              <Tracking />
+            </>
+          }
+        >
+          {children}
+        </ConditionalShell>
       </body>
     </html>
   );

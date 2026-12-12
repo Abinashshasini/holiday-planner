@@ -4,7 +4,7 @@ import * as schema from "./schema";
 
 /**
  * Creates a Drizzle client. App code should import `db` from "@/lib/db" instead;
- * this factory exists so scripts (seed, imports) can connect outside Next.js.
+ * this factory exists so scripts can connect outside Next.js.
  *
  * Supabase transaction pooler (port 6543) doesn't support prepared statements,
  * hence `prepare: false`.

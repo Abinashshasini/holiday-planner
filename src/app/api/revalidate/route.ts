@@ -27,11 +27,8 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Also revalidate static pages that were pre-rendered at build time
-  revalidatePath("/packages", "page");
-  revalidatePath("/packages/[id]", "page");
-  revalidatePath("/destinations", "page");
-  revalidatePath("/destinations/[city]", "page");
+  // Rebuild every public page on the next visit: packages, rates, reviews and FAQs appear on many pages.
+  revalidatePath("/", "layout");
 
   return NextResponse.json({
     revalidated: true,

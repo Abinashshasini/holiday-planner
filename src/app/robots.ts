@@ -6,12 +6,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/admin/", "/leads-dashboard/", "/studio/"],
+        disallow: ["/api/", "/dashboard", "/studio/"],
       },
       {
         userAgent: "Googlebot",
         allow: "/",
-        disallow: ["/api/", "/admin/", "/leads-dashboard/", "/studio/"],
+        disallow: ["/api/", "/dashboard", "/studio/"],
       },
     ],
     sitemap: "https://www.holidayplanner.agency/sitemap.xml",

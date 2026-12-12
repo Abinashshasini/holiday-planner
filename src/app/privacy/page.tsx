@@ -44,28 +44,28 @@ export default function PrivacyPage() {
   };
 
   return (
-    <main className="min-h-screen bg-bg-deepest pt-24 pb-16">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <article className="mx-auto max-w-[780px] px-5 md:px-8 text-text-secondary leading-[1.8] font-main">
-        <h1 className="text-3xl font-bold mb-2 text-text-primary font-display">
+      <article className="hp-prose mx-auto max-w-[44rem] px-5 pt-10 pb-20 md:px-6 md:pt-14">
+        <h1 className="!mt-0 font-serif text-[clamp(2.2rem,4.5vw,3.2rem)] leading-tight font-medium text-ink">
           Privacy Policy
         </h1>
-        <p className="text-text-muted mb-10 text-sm">
+        <p className="text-sm text-soft">
           Last updated: April 2026
         </p>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             1. Information We Collect
           </h2>
           <p>
             When you contact us, submit an inquiry, or book a tour or car rental
             through Holiday Planner, we may collect the following information:
           </p>
-          <ul className="pl-5 mt-2.5 list-disc">
+          <ul>
             <li>Full name</li>
             <li>Mobile number</li>
             <li>
@@ -73,32 +73,32 @@ export default function PrivacyPage() {
               WhatsApp or our contact form)
             </li>
           </ul>
-          <p className="mt-2.5">
+          <p>
             We do not collect payment card details directly — all payment
             arrangements are handled via UPI, bank transfer, or other secure
             channels communicated at the time of booking.
           </p>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             2. How We Use Your Information
           </h2>
           <p>The information you provide is used solely to:</p>
-          <ul className="pl-5 mt-2.5 list-disc">
+          <ul>
             <li>Respond to your travel inquiries and service requests</li>
             <li>Plan and confirm your tour packages or car bookings</li>
             <li>Send booking confirmations and itinerary details</li>
             <li>Provide on-trip support and updates</li>
           </ul>
-          <p className="mt-2.5">
+          <p>
             We do not sell, rent, or share your personal information with third
             parties for marketing purposes.
           </p>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             3. Data Storage
           </h2>
           <p>
@@ -109,8 +109,8 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             4. Cookies
           </h2>
           <p>
@@ -119,8 +119,8 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             5. Third-Party Links
           </h2>
           <p>
@@ -130,20 +130,20 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             6. Contact Us
           </h2>
           <p>
             If you have any questions about this privacy policy or wish to
             request deletion of your data, please contact us:
           </p>
-          <ul className="pl-5 mt-2.5 list-disc">
+          <ul>
             <li>
               Email:{" "}
               <a
                 href="mailto:holidayplannertravel@gmail.com"
-                className="text-ocean-400 hover:text-ocean-300 transition-colors"
+               
               >
                 holidayplannertravel@gmail.com
               </a>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
               Phone:{" "}
               <a
                 href="tel:+919861151591"
-                className="text-ocean-400 hover:text-ocean-300 transition-colors"
+               
               >
                 +91 98611 51591
               </a>
@@ -161,6 +161,6 @@ export default function PrivacyPage() {
           </ul>
         </section>
       </article>
-    </main>
+    </>
   );
 }

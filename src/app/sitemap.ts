@@ -30,6 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
       changeFreq: "weekly" as const,
     },
+    { path: "/gangasagar-mela-2027", priority: 0.9, changeFreq: "weekly" as const },
+    { path: "/bn/gangasagar-mela-2027", priority: 0.8, changeFreq: "weekly" as const },
     { path: "/destinations", priority: 0.9, changeFreq: "weekly" as const },
     { path: "/car-booking", priority: 0.9, changeFreq: "weekly" as const },
     { path: "/blog", priority: 0.8, changeFreq: "weekly" as const },
@@ -42,18 +44,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(),
     changeFrequency: route.changeFreq,
     priority: route.priority,
-  }));
-
-  // Service detail routes
-  const serviceRoutes = [
-    "car-rental-and-booking",
-    "luxury-car-wedding-car",
-    "tempo-traveler-booking",
-  ].map((slug) => ({
-    url: `${baseUrl}/our-services/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
   }));
 
   // Dynamic destination routes
@@ -83,7 +73,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
-    ...serviceRoutes,
     ...destinationRoutes,
     ...packageRoutes,
     ...blogRoutes,

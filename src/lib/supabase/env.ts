@@ -7,4 +7,3 @@ function need(name: string, value: string | undefined): string {
 export const supabaseUrl = () => need("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
 export const supabasePublishableKey = () =>
   need("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
-export const supabaseSecretKey = () => need("SUPABASE_SECRET_KEY", process.env.SUPABASE_SECRET_KEY);

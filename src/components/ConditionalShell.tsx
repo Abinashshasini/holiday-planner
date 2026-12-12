@@ -1,27 +1,39 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import Navbar from "@/components/navbar";
-import Footer from "@/components/footer";
-import WhatsAppButton from "@/components/whatsapp";
-import CallButton from "@/components/call-button";
 
+/**
+ * Wraps public pages in the site header, footer and mobile contact bar.
+ * The header/footer are server components passed in from the root layout, so they ship no JavaScript;
+ * this wrapper only decides where they show. The Sanity Studio and the CRM have their own layouts.
+ */
 export default function ConditionalShell({
   children,
+  header,
+  footer,
+  actionBar,
+  extras,
 }: {
   children: React.ReactNode;
+  header: React.ReactNode;
+  footer: React.ReactNode;
+  actionBar: React.ReactNode;
+  /** Analytics tags and the lead/click tracker: public pages only. */
+  extras?: React.ReactNode;
 }) {
   const pathname = usePathname();
-  // The Sanity Studio and the CRM have their own layouts, so hide the site shell there.
-  const isStudio = pathname.startsWith("/studio") || pathname.startsWith("/admin");
+  const bare = pathname.startsWith("/studio") || pathname.startsWith("/dashboard");
+  if (bare) return <>{children}</>;
 
   return (
-    <div className="flex min-h-screen flex-col">
-      {!isStudio && <Navbar />}
-      <main className="flex-1">{children}</main>
-      {!isStudio && <Footer />}
-      {!isStudio && <WhatsAppButton />}
-      {!isStudio && <CallButton />}
+    <div className="site flex min-h-screen flex-col bg-cream font-sans text-ink" data-home={pathname === "/" ? "" : undefined}>
+      {header}
+      <main id="main" className="flex-1" tabIndex={-1}>
+        {children}
+      </main>
+      {footer}
+      {actionBar}
+      {extras}
     </div>
   );
 }

@@ -1,99 +1,65 @@
-import { Metadata } from "next";
-import DestinationsClient from "./DestinationsClient";
+import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
 import { popularCitiesData } from "@/utils";
-
-const SITE_URL = "https://www.holidayplanner.agency";
+import { Band } from "@/components/site/Band";
+import PageIntro, { JsonLd } from "@/components/site/PageIntro";
+import { ContactBand } from "@/components/home/HomeSections";
+import { SITE_URL, PAGE_IMAGES } from "@/components/site/data";
+import { firstSentence } from "@/components/site/text";
 
 export const metadata: Metadata = {
-  title: "Best Places to Visit in Odisha 2026",
+  title: "Places to Visit in Odisha — Travel Guides",
   description:
-    "Discover Odisha’s best destinations: Bhubaneswar temples, Puri beaches, Konark, Chilika Lake & Daringbadi hills. Plan your trip with Holiday Planner.",
-  keywords: [
-    "Odisha destinations",
-    "best places to visit in Odisha",
-    "Bhubaneswar travel",
-    "Puri tourism",
-    "Konark Sun Temple visit",
-    "Chilika Lake trip",
-    "Odisha heritage sites",
-    "Odisha beaches",
-    "Bhitarkanika wildlife",
-    "Daringbadi hill station",
-    "top 10 places Odisha",
-    "Odisha tour destinations",
-  ],
+    "Travel guides to Bhubaneswar, Puri, Konark, Chilika, Daringbadi, Bhitarkanika, Cuttack and Sambalpur: what to see, when to go, what to eat, and local tips.",
   alternates: { canonical: "/destinations" },
-  openGraph: {
-    title: "Top Destinations in Odisha — Temples, Beaches & Wildlife",
-    description:
-      "Discover the must-visit destinations in Odisha from ancient temples to pristine beaches. Interactive travel guide by Holiday Planner.",
-    url: "https://www.holidayplanner.agency/destinations",
-    type: "website",
-    siteName: "Holiday Planner",
-    locale: "en_IN",
-    images: [
-      {
-        url: "https://www.holidayplanner.agency/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Top Destinations in Odisha — Holiday Planner",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Best Places to Visit in Odisha 2026",
-    description:
-      "Discover Odisha’s best destinations: Bhubaneswar temples, Puri beaches, Konark, Chilika Lake & Daringbadi hills. Plan your trip with Holiday Planner.",
-    images: ["https://www.holidayplanner.agency/og-image.jpg"],
-  },
+  openGraph: { url: `${SITE_URL}/destinations`, title: "Places to Visit in Odisha | Holiday Planner" },
 };
 
 export default function DestinationsPage() {
-  const jsonLd = {
+  const listJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Top Destinations in Odisha",
-    url: `${SITE_URL}/destinations`,
-    numberOfItems: popularCitiesData.length,
-    itemListElement: popularCitiesData.map((city, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      url: `${SITE_URL}/destinations/${city.slug}`,
-      name: city.name,
-    })),
-  };
-
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Destinations",
-        item: `${SITE_URL}/destinations`,
-      },
-    ],
+    name: "Places to visit in Odisha",
+    itemListElement: popularCitiesData.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/destinations/${c.slug}`, name: c.name })),
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      <JsonLd data={listJsonLd} />
+      <PageIntro
+        next="cream"
+        crumbs={[{ name: "Destinations", href: "/destinations" }]}
+        eyebrow={`${popularCitiesData.length} places · local guides`}
+        title="Places to visit in Odisha"
+        image={PAGE_IMAGES.destinations}
+        lead={<p>Temples, beaches, lagoons, hills and mangrove forests. Each guide tells you what to see, the best time to go, what to eat, and tips from people who live here.</p>}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <DestinationsClient />
+      <Band tone="cream" next="ink" shape="wave" aria-label="All destinations">
+        <div className="mx-auto max-w-[1200px] px-5 pt-4 pb-14 md:px-6">
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {popularCitiesData.map((c) => (
+            <li key={c.slug} className="flex">
+              <article className="hp-lift relative flex w-full flex-col overflow-hidden rounded-[20px] border border-line bg-white">
+                <div className="hp-zoom relative aspect-[3/2] overflow-hidden bg-paper">
+                  <Image src={c.image} alt="" fill sizes="(min-width: 1200px) 384px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                </div>
+                <div className="flex flex-1 flex-col gap-2 p-[22px]">
+                  <p className="text-[13px] text-soft">Best time: {c.bestTimeToVisit}</p>
+                  <h2 className="text-xl font-semibold">
+                    <Link href={`/destinations/${c.slug}`} className="after:absolute after:inset-0 after:content-['']">
+                      {c.name}
+                    </Link>
+                  </h2>
+                  <p className="text-sm text-soft">{firstSentence(c.history)}</p>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+        </div>
+      </Band>
+      <ContactBand />
     </>
   );
 }

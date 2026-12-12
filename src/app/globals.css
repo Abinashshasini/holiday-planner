@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 /* shadcn/ui tokens for the CRM (/admin) */
 @import "../styles/crm-theme.css";
+/* Public website theme (colours, fonts, motion) */
+@import "../styles/site.css";
 
 /* ═══════════════════════════════════════════════════════════════
    ODISHA LUXE — Premium Dark Design System
@@ -301,12 +303,8 @@ html:not(.fm-ready) [style*="opacity"] {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    scrollbar-width: none;
   }
 
-  body::-webkit-scrollbar {
-    display: none;
-  }
 
   .home-page::-webkit-scrollbar,
   main::-webkit-scrollbar {

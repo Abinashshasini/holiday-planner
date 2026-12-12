@@ -11,9 +11,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx scripts/seed.ts",
-    "db:studio": "drizzle-kit studio",
-    "user:create": "tsx scripts/create-user.ts"
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@sanity/image-url": "^2.0.3",

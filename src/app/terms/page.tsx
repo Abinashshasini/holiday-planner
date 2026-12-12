@@ -44,21 +44,21 @@ export default function TermsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-bg-deepest pt-24 pb-16">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <article className="mx-auto max-w-[780px] px-5 md:px-8 text-text-secondary leading-[1.8] font-main">
-        <h1 className="text-3xl font-bold mb-2 text-text-primary font-display">
+      <article className="hp-prose mx-auto max-w-[44rem] px-5 pt-10 pb-20 md:px-6 md:pt-14">
+        <h1 className="!mt-0 font-serif text-[clamp(2.2rem,4.5vw,3.2rem)] leading-tight font-medium text-ink">
           Terms of Service
         </h1>
-        <p className="text-text-muted mb-10 text-sm">
+        <p className="text-sm text-soft">
           Last updated: April 2026
         </p>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             1. Services
           </h2>
           <p>
@@ -70,14 +70,14 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             2. Bookings &amp; Payment
           </h2>
-          <ul className="pl-5 list-disc">
+          <ul>
             <li>
-              A booking is confirmed upon receipt of an advance deposit
-              (typically 20% of the total package cost) unless otherwise agreed.
+              A tour or car booking is confirmed when we receive an advance
+              of 10% of the total cost, unless otherwise agreed.
             </li>
             <li>
               The balance is due as specified in your booking confirmation.
@@ -94,26 +94,26 @@ export default function TermsPage() {
           </ul>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             3. Cancellation &amp; Refund Policy
           </h2>
-          <ul className="pl-5 list-disc">
+          <ul>
             <li>
-              <strong className="text-text-primary">
+              <strong>
                 7+ days before departure:
               </strong>{" "}
               Near-full refund of advance deposit, minus any non-refundable
               third-party costs (hotel pre-bookings, permits, etc.).
             </li>
             <li>
-              <strong className="text-text-primary">
+              <strong>
                 3–6 days before departure:
               </strong>{" "}
               50% of the total booking amount is non-refundable.
             </li>
             <li>
-              <strong className="text-text-primary">
+              <strong>
                 Less than 3 days / no-show:
               </strong>{" "}
               No refund. We will make reasonable efforts to reschedule at no
@@ -126,8 +126,8 @@ export default function TermsPage() {
           </ul>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             4. Changes to Itinerary
           </h2>
           <p>
@@ -138,11 +138,11 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             5. Traveler Responsibilities
           </h2>
-          <ul className="pl-5 list-disc">
+          <ul>
             <li>
               Ensure all travelers carry valid government-issued photo ID for
               the duration of the trip.
@@ -162,8 +162,8 @@ export default function TermsPage() {
           </ul>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             6. Limitation of Liability
           </h2>
           <p>
@@ -176,8 +176,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             7. Governing Law
           </h2>
           <p>
@@ -186,17 +186,17 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="mb-9">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">
+        <section>
+          <h2>
             8. Contact
           </h2>
           <p>For any questions regarding these terms, please reach out:</p>
-          <ul className="pl-5 mt-2.5 list-disc">
+          <ul>
             <li>
               Email:{" "}
               <a
                 href="mailto:holidayplannertravel@gmail.com"
-                className="text-ocean-400 hover:text-ocean-300 transition-colors"
+               
               >
                 holidayplannertravel@gmail.com
               </a>
@@ -205,7 +205,7 @@ export default function TermsPage() {
               Phone:{" "}
               <a
                 href="tel:+919861151591"
-                className="text-ocean-400 hover:text-ocean-300 transition-colors"
+               
               >
                 +91 98611 51591
               </a>
@@ -214,6 +214,6 @@ export default function TermsPage() {
           </ul>
         </section>
       </article>
-    </main>
+    </>
   );
 }
