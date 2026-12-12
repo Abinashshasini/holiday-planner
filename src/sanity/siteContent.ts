@@ -1,21 +1,20 @@
-import { CAR_RATES, FAQS, REVIEWS, type CarRate, type Faq, type Review } from "@/components/site/data";
+import { CAR_RATES, FAQS, type CarRate, type Faq } from "@/components/site/data";
 import { sanityClient } from "./client";
 
 export type GoogleRating = { value: number; count?: number; url?: string };
-export type SiteContent = { carRates: CarRate[]; reviews: Review[]; faqs: Faq[]; rating: GoogleRating };
+export type SiteContent = { carRates: CarRate[]; faqs: Faq[]; rating: GoogleRating };
 
 type Raw = {
   carRates?: { name?: string; seats?: number; day8?: number; day12?: number; extraKm?: number; extraHr?: number; night?: number }[];
-  reviews?: { name?: string; trip?: string; text?: string }[];
   faqs?: { q?: string; a?: string }[];
   googleRating?: { value?: number; count?: number; url?: string };
 };
 
-const QUERY = `*[_type == "siteContent" && _id == "siteContent"][0]{ carRates, reviews, faqs, googleRating }`;
+const QUERY = `*[_type == "siteContent" && _id == "siteContent"][0]{ carRates, faqs, googleRating }`;
 const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 /** The built-in text, used when Sanity is unreachable or a list is empty. */
-export const DEFAULT_CONTENT: SiteContent = { carRates: CAR_RATES, reviews: REVIEWS, faqs: FAQS, rating: { value: 4.8 } };
+export const DEFAULT_CONTENT: SiteContent = { carRates: CAR_RATES, faqs: FAQS, rating: { value: 4.9, count: 79 } };
 
 /** Turns the Sanity document into what the pages use, keeping the built-in text for anything missing. */
 export function toSiteContent(raw: Raw | null): SiteContent {
@@ -31,14 +30,12 @@ export function toSiteContent(raw: Raw | null): SiteContent {
       extraHr: rupees(r.extraHr!),
       night: rupees(r.night!),
     }));
-  const reviews = (raw.reviews ?? []).filter((r) => r.name && r.text).map((r) => ({ name: r.name!, trip: r.trip ?? "", text: r.text! }));
   const faqs = (raw.faqs ?? []).filter((f) => f.q && f.a).map((f) => ({ q: f.q!, a: f.a! }));
   const g = raw.googleRating;
   return {
     carRates: rates.length ? rates : CAR_RATES,
-    reviews: reviews.length ? reviews : REVIEWS,
     faqs: faqs.length ? faqs : FAQS,
-    rating: { value: g?.value ?? 4.8, count: g?.count ?? undefined, url: g?.url ?? undefined },
+    rating: { value: g?.value ?? 4.9, count: g?.count ?? (g?.value == null ? 79 : undefined), url: g?.url ?? undefined },
   };
 }
 

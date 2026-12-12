@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getAllPackages, getPackageBySlug, type SanityPackage } from "@/sanity/queries";
+import { getPackageReviews } from "@/sanity/reviews";
+import ReviewCards from "@/components/reviews/ReviewCards";
 import PackageCard, { packagePrice } from "@/components/site/PackageCard";
 import { HOURS, PHONE_DISPLAY, SITE_NAME, SITE_URL, telLink, whatsappLink } from "@/components/site/data";
 import { ChatIcon, PhoneIcon } from "@/components/site/icons";
@@ -40,7 +42,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const description = describe(pkg);
   const image = shareImage(pkg.coverImage ?? pkg.image);
   return {
-    title,
+    // Long names skip the "| Holiday Planner" suffix so search results don't cut them off.
+    title: title.length > 50 ? { absolute: title } : title,
     description,
     alternates: { canonical: `/packages/${pkg.slug.current}` },
     openGraph: {
@@ -56,7 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function PackagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [pkg, all] = await Promise.all([getPackage(id), getAllPackages().catch(() => [])]);
+  const [pkg, all, reviews] = await Promise.all([getPackage(id), getAllPackages().catch(() => []), getPackageReviews(id)]);
   if (!pkg) notFound();
 
   const url = `${SITE_URL}/packages/${pkg.slug.current}`;
@@ -236,6 +239,13 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
             </ul>
           </aside>
         </div>
+
+        {reviews.length ? (
+          <section aria-labelledby="trip-reviews" className="flex flex-col gap-6 pt-6">
+            <h2 id="trip-reviews" className="font-serif text-[30px] font-medium">What travellers said about this trip</h2>
+            <ReviewCards reviews={reviews} />
+          </section>
+        ) : null}
 
         {related.length ? (
           <section aria-labelledby="more" className="flex flex-col gap-6 pt-6">

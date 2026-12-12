@@ -4,15 +4,15 @@ import { Band } from "@/components/site/Band";
 import { getSiteContent } from "@/sanity/siteContent";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
 import { ContactBand } from "@/components/home/HomeSections";
-import { GROUP_VEHICLES, LUXURY_CARS, SITE_NAME, SITE_URL, type Vehicle, whatsappLink, PAGE_IMAGES } from "@/components/site/data";
+import { GROUP_VEHICLES, LUXURY_CARS, SITE_NAME, SITE_URL, type Vehicle, whatsappLink, PAGE_IMAGES, ogImages } from "@/components/site/data";
 import { ChatIcon } from "@/components/site/icons";
 
 export const metadata: Metadata = {
-  title: "Car Rental with Driver in Bhubaneswar — Rates & Fleet",
+  title: "Car Rental with Driver in Bhubaneswar: Rates",
   description:
-    "Cars with driver from ₹1,800 for 8 hrs / 80 km: Dzire, Etios, Innova Crysta, tempo travellers up to 30 seats, and Audi wedding cars. Rates listed, driver allowance included.",
+    "Cars with driver from ₹1,800 for 8 hrs / 80 km: Dzire, Etios, Innova Crysta, tempo travellers and Audi wedding cars. Fuel and driver allowance included.",
   alternates: { canonical: "/car-booking" },
-  openGraph: { url: `${SITE_URL}/car-booking`, title: "Car Rental with Driver in Bhubaneswar | Holiday Planner" },
+  openGraph: { url: `${SITE_URL}/car-booking`, title: "Car Rental with Driver in Bhubaneswar | Holiday Planner", images: ogImages(PAGE_IMAGES.cars, "Car rental with driver") },
 };
 
 const toNumber = (inr: string) => Number(inr.replace(/[^0-9]/g, ""));
@@ -99,7 +99,7 @@ export default async function CarBookingPage() {
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-14 md:px-6">
           <div className="flex flex-col gap-2">
             <h2 id="rates-title" className="font-serif text-[32px] font-medium">Everyday cars</h2>
-            <p className="text-body">AC cars for up to 4 guests, and the Innova Crysta for 7. Driver allowance is included.</p>
+            <p className="text-body">AC cars for up to 4 guests, and the Innova Crysta for 7. Fuel and driver allowance are included; tolls and parking are extra.</p>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-line" tabIndex={0} role="region" aria-label="Car rates table">
             <table className="w-full min-w-[720px] border-collapse text-[15px]">
@@ -131,7 +131,8 @@ export default async function CarBookingPage() {
             </table>
           </div>
           <ul className="flex flex-col gap-2 text-[15px] text-[#3F3B35] md:flex-row md:gap-8">
-            <li>✓ Driver allowance included</li>
+            <li>✓ Fuel and driver allowance included</li>
+            <li>✓ Tolls and parking extra</li>
             <li>✓ Pay 10% advance to confirm the booking</li>
             <li>✓ Rates can be higher in peak season (Rath Yatra, Dec–Jan)</li>
           </ul>

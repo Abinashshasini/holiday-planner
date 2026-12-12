@@ -16,12 +16,3 @@ export function ChatIcon({ className = "size-[18px]" }: P) {
     </svg>
   );
 }
-
-export function LogoMark({ className = "size-[30px]", dark = false }: P & { dark?: boolean }) {
-  return (
-    <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="15" fill={dark ? "#1B1A17" : "currentColor"} />
-      <path d="M8 21h16M11 21v-6l5-5 5 5v6" stroke="#E8A35C" strokeWidth="2" fill="none" strokeLinejoin="round" />
-    </svg>
-  );
-}

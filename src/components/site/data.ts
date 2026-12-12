@@ -25,6 +25,11 @@ export function whatsappLink(message?: string): string {
 
 export const telLink = `tel:${PHONE_E164}`;
 
+/** UPI for the 10% advance. If either changes, regenerate QR_PATH in UpiPay.tsx. */
+export const UPI_ID = "abinash.shasini@ybl";
+export const UPI_NAME = "Abinash Shasini";
+export const upiLink = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&cu=INR`;
+
 export type CarRate = {
   name: string;
   seats: string;
@@ -66,45 +71,49 @@ export const GROUP_VEHICLES: Vehicle[] = [
   { name: "Force Traveller", seats: 30, image: `${CLD}/v1773410027/17-force_lfiihk.jpg` },
 ];
 
-export type Review = { name: string; trip: string; text: string };
-
-export const REVIEWS: Review[] = [
-  {
-    name: "Priya Jena",
-    trip: "Golden Triangle Tour",
-    text: "The hotels were comfortable, the guide gave excellent historical context, and the pace suited our family. Highly recommended.",
-  },
-  {
-    name: "Anita Das",
-    trip: "Odisha Family Tour",
-    text: "Our family trip was flawless. The children enjoyed it, the hotels were family-friendly and the driver was patient. Rest and sightseeing were perfectly balanced.",
-  },
-  {
-    name: "Arjun Singh",
-    trip: "Puri & Gangasagar Tour",
-    text: "Spiritually moving, and the logistics were managed professionally. Ferry timings were tight on our day, so confirm boat timings in advance.",
-  },
-];
-
 export type Faq = { q: string; a: string };
 
 /** Shown on the homepage and in its FAQ structured data, so the two always match. */
 export const FAQS: Faq[] = [
   {
+    q: "How do I book?",
+    a: "Call or WhatsApp us with your dates, how many people, and where you want to go. Between 9 AM and 9 PM we usually reply within an hour with a day-by-day plan and one clear price. Pay a 10% advance to confirm, and we send your tour and hotel vouchers on WhatsApp.",
+  },
+  {
     q: "How do I pay?",
-    a: "Pay a 10% advance by UPI or bank transfer to confirm a tour or a car. The rest is paid closer to your travel date.",
-  },
-  {
-    q: "Can I change the plan?",
-    a: "Yes. Every package is a starting point. We change days, hotels and places to suit your dates and budget.",
-  },
-  {
-    q: "Where do you pick us up?",
-    a: "Bhubaneswar airport, Bhubaneswar or Puri railway station, or your hotel.",
+    a: "Pay the 10% advance by UPI (the ID and QR code are at the bottom of every page) or by bank transfer, only after we confirm your booking on WhatsApp. The rest is paid closer to your travel date, as written in your booking confirmation.",
   },
   {
     q: "What if I cancel?",
-    a: "Cancel 7 days or more before the journey for a near-full refund. For last-minute changes we try to move your trip to new dates at no extra cost.",
+    a: "7 days or more before the trip: we refund your advance, minus any hotel or permit costs we can't get back. 3 to 6 days before: 50% of the total is not refundable. Less than 3 days or no-show: no refund, but we try to move your trip to new dates at no extra charge. Tell us by WhatsApp or phone.",
+  },
+  {
+    q: "Can I change the plan?",
+    a: "Yes. Every package is a starting point. We change days, hotels and places to suit your dates, your budget and the people travelling, including elderly parents and small children.",
+  },
+  {
+    q: "What does the car rate include?",
+    a: "An AC car with driver for the hours and kilometres shown (8 hrs / 80 km or 12 hrs / 120 km). Fuel and the driver's allowance are included. Tolls and parking are extra, paid as you go. Beyond the included time or distance, the extra-km and extra-hour rates in our rate table apply, plus a night charge if the driver stays overnight. Rates can be higher in peak season (Rath Yatra, Dec–Jan).",
+  },
+  {
+    q: "What is included in a tour package?",
+    a: "Each package page lists what is and isn't included. Usually that is hotels, a private AC car with driver, breakfast and sightseeing. Train or flight tickets, entry tickets, boat rides and personal expenses are usually not included.",
+  },
+  {
+    q: "Where do you pick us up?",
+    a: "Bhubaneswar airport, Bhubaneswar or Puri railway station, or your hotel. You get the driver's name, number and car details a day before, and we meet you on arrival.",
+  },
+  {
+    q: "Can everyone go inside the Jagannath Temple in Puri?",
+    a: "Only Hindus may enter the Jagannath Temple. Mobile phones, cameras and leather items are not allowed inside, so leave them in the car or at the deposit counter, and dress modestly. We plan your darshan time to avoid the longest queues.",
+  },
+  {
+    q: "When is the best time to visit Odisha?",
+    a: "October to March is cool and pleasant, and the best time for most trips. April to June is hot, and July to September brings heavy rain. Rath Yatra in Puri falls in June or July, and hotels fill up early that week.",
+  },
+  {
+    q: "Do you arrange Gangasagar trips?",
+    a: "Yes. We plan Gangasagar Mela trips for Makar Sankranti, with transport, stay and help with the crowds. See our Gangasagar page or WhatsApp us for dates and prices.",
   },
 ];
 
@@ -112,9 +121,22 @@ export const FAQS: Faq[] = [
 export const PAGE_IMAGES = {
   odisha: `${CLD}/v1773506046/odisha-desktop_s0n0fu.webp`,
   packages: `${CLD}/v1773502340/Gemini_Generated_Image_754xh8754xh8754x_1_mxlrmz.png`,
+  tours: `${CLD}/v1774025123/Gemini_Generated_Image_m0k7pom0k7pom0k7_vzis4q.webp`, // Tour packages page
   cars: `${CLD}/v1773503526/Gemini_Generated_Image_rac3l0rac3l0rac3_ztsxhq.webp`,
   destinations: `${CLD}/v1775908432/jrc3niu3korvggd6bjtm_q8jeih.webp`,
-  contact: `${CLD}/v1773503637/Gemini_Generated_Image_ss7zkqss7zkqss7z_bbfwy7.webp`,
+  contact: `${CLD}/v1775908432/jrc3niu3korvggd6bjtm_q8jeih.webp`,
   konark: `${CLD}/v1775905333/gvt0v4pvbeklidmrphvk_rvohcy.webp`,
-  lingaraj: `${CLD}/v1775905333/cqpet9r6amzgfrdd6ajr_zb0pq9.webp`,
+  lingaraj: `${CLD}/v1797054599/cqpet9r6amzgfrdd6ajr_zb0pq9.webp`,
+  about: `${CLD}/v1797054513/kwrdyrrkfanxdobdqibj_heg7i3.webp`, // Konark Sun Temple
 } as const;
+
+/**
+ * Share-preview image (WhatsApp, Facebook) for a page: its hero photo cropped to 1200×630 by Cloudinary,
+ * or the default brand card from src/app/opengraph-image.tsx.
+ */
+export function ogImages(photo?: string, alt = SITE_NAME) {
+  if (photo?.includes("res.cloudinary.com") && photo.includes("/upload/")) {
+    return [{ url: photo.replace("/upload/", "/upload/c_fill,g_auto,w_1200,h_630,q_auto,f_jpg/"), width: 1200, height: 630, alt }];
+  }
+  return [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt }];
+}

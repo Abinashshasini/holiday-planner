@@ -5,7 +5,7 @@ import { popularCitiesData } from "@/utils";
 import { Band } from "@/components/site/Band";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
 import { ContactBand } from "@/components/home/HomeSections";
-import { SITE_URL, PAGE_IMAGES } from "@/components/site/data";
+import { SITE_URL, PAGE_IMAGES, ogImages } from "@/components/site/data";
 import { firstSentence } from "@/components/site/text";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description:
     "Travel guides to Bhubaneswar, Puri, Konark, Chilika, Daringbadi, Bhitarkanika, Cuttack and Sambalpur: what to see, when to go, what to eat, and local tips.",
   alternates: { canonical: "/destinations" },
-  openGraph: { url: `${SITE_URL}/destinations`, title: "Places to Visit in Odisha | Holiday Planner" },
+  openGraph: { url: `${SITE_URL}/destinations`, title: "Places to Visit in Odisha | Holiday Planner", images: ogImages(PAGE_IMAGES.destinations, "Places to visit in Odisha") },
 };
 
 export default function DestinationsPage() {

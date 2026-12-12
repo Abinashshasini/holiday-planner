@@ -18,17 +18,26 @@ describe("website leads", () => {
     expect(r.lead.utmCampaign).toBe("dec");
   });
 
-  it("counts a second tap from the same number as a repeat, not a new row", async () => {
-    const r = await saveWebsiteLead(db, { kind: "call", name: "Ravi", phone: "+91 98611 51591" }, new Date(NOW.getTime() + 3600_000));
+  it("updates the same row to the latest interest when the number taps again", async () => {
+    const r = await saveWebsiteLead(db, { kind: "call", name: "Ravi", phone: "+91 98611 51591", page: "/car-booking", service: "cab" }, new Date(NOW.getTime() + 3600_000));
     expect(r.kind).toBe("repeat");
     expect(r.lead.repeatCount).toBe(1);
-    const { total } = await listWebsiteLeads(db, {}, NOW);
+    expect(r.lead.kind).toBe("call");
+    expect(r.lead.page).toBe("/car-booking");
+    expect(r.lead.service).toBe("cab");
+    expect(r.lead.packageName).toBeNull(); // the earlier package doesn't stick to the new tap
+    expect(r.lead.utmCampaign).toBe("dec"); // the first ad is kept
+    const { total } = await listWebsiteLeads(db, { range: "all" }, NOW);
     expect(total).toBe(1);
   });
 
-  it("starts a new row after 24 hours", async () => {
-    const r = await saveWebsiteLead(db, { kind: "call", name: "Ravi", phone: "9861151591" }, new Date(NOW.getTime() + 26 * 3600_000));
-    expect(r.kind).toBe("new");
+  it("is still the same row days later", async () => {
+    const r = await saveWebsiteLead(db, { kind: "whatsapp", name: "Ravi", phone: "9861151591", page: "/packages/puri", packageName: "Puri 3 days", gclid: "g1" }, new Date(NOW.getTime() + 5 * 86_400_000));
+    expect(r.kind).toBe("repeat");
+    expect(r.lead.repeatCount).toBe(2);
+    expect(r.lead.packageName).toBe("Puri 3 days");
+    expect(r.lead.gclid).toBe("g1"); // came back from a new ad
+    expect(r.lead.utmCampaign).toBeNull();
   });
 
   it("refuses a bad number", async () => {
@@ -37,13 +46,12 @@ describe("website leads", () => {
 
   it("filters by type, search and date", async () => {
     await saveWebsiteLead(db, { kind: "call", name: "Meena Sahu", phone: "9437000012" }, NOW);
-    expect((await listWebsiteLeads(db, { kind: "call" }, new Date(NOW.getTime() + 30 * 3600_000))).total).toBe(2);
+    expect((await listWebsiteLeads(db, { kind: "call", range: "all" }, NOW)).total).toBe(1);
     expect((await listWebsiteLeads(db, { q: "meena" }, NOW)).rows[0].name).toBe("Meena Sahu");
     expect((await listWebsiteLeads(db, { q: "94370" }, NOW)).total).toBe(1);
-    expect((await listWebsiteLeads(db, { range: "today" }, NOW)).total).toBe(2);
+    expect((await listWebsiteLeads(db, { range: "today" }, NOW)).total).toBe(1); // Ravi's latest tap is 5 days later
     const s = await leadStats(db, NOW);
     expect(s.today).toBe(2);
-    expect(s.weekFromAds).toBe(1);
   });
 
   it("labels the source", () => {

@@ -3,9 +3,9 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { saveWebsiteLead, WebsiteLeadError } from "@/lib/website-leads";
 import { alertWebsiteLead } from "@/lib/website-leads-alert";
+import { normalizeIndianPhone } from "@/lib/phone";
 import { clientAttributionSchema } from "@/lib/web/attribution";
 import { clientIp, rateLimit, sha256 } from "@/lib/web/ratelimit";
-import { sanityWriteClient } from "@/sanity/client";
 
 /**
  * The pop-up shown before WhatsApp and Call buttons open: saves the name and number as a website lead
@@ -52,27 +52,47 @@ export async function POST(req: NextRequest) {
       ipHash: ip === "unknown" ? undefined : (await sha256(`hp:${ip}`)).slice(0, 32),
       userAgent: req.headers.get("user-agent")?.slice(0, 500) ?? undefined,
     });
-    if (result.kind === "new") after(() => alertWebsiteLead(result.lead));
+    after(() => alertWebsiteLead(result.lead, result.kind === "repeat"));
     // Short reference for the WhatsApp message, e.g. "W-3F9A2C".
     return NextResponse.json({ ok: true, ref: `W-${result.lead.id.slice(0, 6).toUpperCase()}` });
   } catch (err) {
     if (err instanceof WebsiteLeadError) return fail(400, "Please check your mobile number.");
     console.error("[/api/leads] database write failed:", err instanceof Error ? err.name : "unknown");
-    // Don't lose the enquiry if the database is unreachable: keep a copy in Sanity.
-    if (sanityWriteClient) {
-      try {
-        await sanityWriteClient.create({
-          _type: "lead",
+    // Don't lose the enquiry if the database is unreachable: the Telegram alert still goes out.
+    const now = new Date();
+    const phoneE164 = normalizeIndianPhone(b.phone);
+    if (phoneE164) {
+      after(() =>
+        alertWebsiteLead({
+          id: "unsaved",
+          createdAt: now,
+          lastTapAt: now,
+          repeatCount: 0,
+          kind: b.source === "call_popup" ? "call" : "whatsapp",
           name: b.name,
-          number: b.phone.replace(/\D/g, "").slice(-10),
-          message: [b.source === "call_popup" ? "Call" : "WhatsApp", b.packageName, b.page].filter(Boolean).join(" · ").slice(0, 200),
-          submittedAt: new Date().toISOString(),
-          status: "new",
-        });
-        return NextResponse.json({ ok: true, ref: null });
-      } catch {
-        console.error("[/api/leads] Sanity fallback failed too");
-      }
+          phoneE164,
+          service: b.service ?? null,
+          packageName: b.packageName ?? null,
+          packageSlug: b.packageSlug ?? null,
+          page: b.page ?? null,
+          utmSource: a.utmSource ?? null,
+          utmMedium: a.utmMedium ?? null,
+          utmCampaign: a.utmCampaign ?? null,
+          utmTerm: null,
+          utmContent: null,
+          gclid: a.gclid ?? null,
+          fbclid: a.fbclid ?? null,
+          fbp: null,
+          fbc: null,
+          landingPage: null,
+          referrer: a.referrer ?? null,
+          firstTouch: null,
+          eventId: null,
+          ipHash: null,
+          userAgent: null,
+        }),
+      );
+      return NextResponse.json({ ok: true, ref: null });
     }
     return fail(500, "Something went wrong. Please call us.");
   }

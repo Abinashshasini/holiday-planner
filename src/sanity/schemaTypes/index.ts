@@ -1,5 +1,5 @@
 import packageSchema from "./packageSchema";
-import leadSchema from "./leadSchema";
+import reviewSchema from "./reviewSchema";
 import siteContentSchema from "./siteContentSchema";
 
-export const schemaTypes = [packageSchema, leadSchema, siteContentSchema];
+export const schemaTypes = [packageSchema, reviewSchema, siteContentSchema];

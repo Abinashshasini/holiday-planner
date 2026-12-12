@@ -1,9 +1,9 @@
-// Copies the website's built-in car rates, reviews and FAQs into Sanity "Website content",
+// Copies the website's built-in car rates and FAQs into Sanity "Website content",
 // so the team can edit them in /studio. Safe to run again: it never overwrites an existing document.
 // Run: npx tsx scripts/seed-site-content.ts
 import "./load-env";
 import { createClient } from "next-sanity";
-import { CAR_RATES, FAQS, REVIEWS } from "../src/components/site/data";
+import { CAR_RATES, FAQS } from "../src/components/site/data";
 
 const num = (s: string) => Number(s.replace(/[^\d]/g, ""));
 
@@ -27,9 +27,8 @@ async function main() {
       extraHr: num(r.extraHr),
       night: num(r.night),
     })),
-    reviews: REVIEWS.map((r, i) => ({ _key: `review${i}`, _type: "review", ...r })),
     faqs: FAQS.map((f, i) => ({ _key: `faq${i}`, _type: "faq", ...f })),
-    googleRating: { value: 4.8 },
+    googleRating: { value: 4.9, count: 79 },
   };
   const res = await client.createIfNotExists(doc);
   console.log(res._rev ? "Website content is in Sanity. Edit it at /studio → Website content." : "Done.");

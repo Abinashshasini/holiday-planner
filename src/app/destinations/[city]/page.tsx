@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const full = `${c.name} travel guide: ${top}, the best time to visit, local food and tips from a Bhubaneswar travel team.`;
   const description = full.length > 158 ? `${full.slice(0, 157).replace(/[\s,]+\S*$/, "")}…` : full;
   return {
-    title: `${c.name} Travel Guide — Places to See, Best Time, Food`,
+    title: `${c.name}: Places to See, Best Time & Food`,
     description,
     alternates: { canonical: `/destinations/${c.slug}` },
     openGraph: { url: `${SITE_URL}/destinations/${c.slug}`, title: `${c.name} travel guide | Holiday Planner`, description, images: [{ url: c.image, alt: c.name }] },

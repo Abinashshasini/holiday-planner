@@ -10,26 +10,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     { path: "", priority: 1.0, changeFreq: "daily" as const },
     { path: "/packages", priority: 0.9, changeFreq: "weekly" as const },
-    {
-      path: "/packages/puri-tour-packages",
-      priority: 0.85,
-      changeFreq: "weekly" as const,
-    },
-    {
-      path: "/packages/family-tour-packages",
-      priority: 0.85,
-      changeFreq: "weekly" as const,
-    },
-    {
-      path: "/packages/couple-tour-packages",
-      priority: 0.85,
-      changeFreq: "weekly" as const,
-    },
-    {
-      path: "/packages/weekend-getaways-odisha",
-      priority: 0.85,
-      changeFreq: "weekly" as const,
-    },
     { path: "/gangasagar-mela-2027", priority: 0.9, changeFreq: "weekly" as const },
     { path: "/bn/gangasagar-mela-2027", priority: 0.8, changeFreq: "weekly" as const },
     { path: "/destinations", priority: 0.9, changeFreq: "weekly" as const },

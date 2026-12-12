@@ -10,7 +10,6 @@ import { istDayBounds } from "@/lib/time";
 
 export type WebsiteLead = typeof websiteLeads.$inferSelect;
 
-const REPEAT_WINDOW_MS = 24 * 3600_000;
 
 const text = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : undefined));
 
@@ -43,8 +42,10 @@ export type WebsiteLeadInput = z.input<typeof websiteLeadInput>;
 export class WebsiteLeadError extends Error {}
 
 /**
- * Saves a lead. The same number again within 24 hours (e.g. tapping WhatsApp twice) doesn't add a row:
- * it bumps `repeat_count` on the existing one, so the list stays one row per person.
+ * Saves a lead: one row per mobile number. When a known number taps again (any page, any day),
+ * the same row is updated to what they are interested in NOW (kind, page, package/car) and
+ * `repeat_count` goes up, so the Telegram alert and the dashboard always show the latest interest.
+ * The ad that first brought them is kept unless this visit came from a new ad.
  */
 export async function saveWebsiteLead(db: Db, raw: WebsiteLeadInput, now = new Date()): Promise<{ kind: "new" | "repeat"; lead: WebsiteLead }> {
   const parsed = websiteLeadInput.safeParse(raw);
@@ -53,17 +54,34 @@ export async function saveWebsiteLead(db: Db, raw: WebsiteLeadInput, now = new D
   const phoneE164 = normalizeIndianPhone(phone);
   if (!phoneE164) throw new WebsiteLeadError("Enter a valid 10-digit Indian mobile number");
 
-  const [recent] = await db
-    .select()
-    .from(websiteLeads)
-    .where(and(eq(websiteLeads.phoneE164, phoneE164), gte(websiteLeads.lastTapAt, new Date(now.getTime() - REPEAT_WINDOW_MS))))
-    .orderBy(desc(websiteLeads.lastTapAt))
-    .limit(1);
-  if (recent) {
+  const [known] = await db.select().from(websiteLeads).where(eq(websiteLeads.phoneE164, phoneE164)).orderBy(desc(websiteLeads.createdAt)).limit(1);
+  if (known) {
+    const fromNewAd = Boolean(rest.utmSource || rest.gclid || rest.fbclid);
     const [lead] = await db
       .update(websiteLeads)
-      .set({ repeatCount: sql`${websiteLeads.repeatCount} + 1`, lastTapAt: now })
-      .where(eq(websiteLeads.id, recent.id))
+      .set({
+        repeatCount: sql`${websiteLeads.repeatCount} + 1`,
+        lastTapAt: now,
+        name: rest.name,
+        // What they are looking at on this tap (cleared if this page has no package or car).
+        kind: rest.kind,
+        service: rest.service ?? null,
+        packageName: rest.packageName ?? null,
+        packageSlug: rest.packageSlug ?? null,
+        page: rest.page ?? null,
+        ...(fromNewAd
+          ? {
+              utmSource: rest.utmSource ?? null,
+              utmMedium: rest.utmMedium ?? null,
+              utmCampaign: rest.utmCampaign ?? null,
+              utmTerm: rest.utmTerm ?? null,
+              utmContent: rest.utmContent ?? null,
+              gclid: rest.gclid ?? null,
+              fbclid: rest.fbclid ?? null,
+            }
+          : {}),
+      })
+      .where(eq(websiteLeads.id, known.id))
       .returning();
     return { kind: "repeat", lead };
   }
@@ -80,10 +98,10 @@ export const PAGE_SIZE = 50;
 function where(f: LeadFilters, now: Date): SQL | undefined {
   const parts: SQL[] = [];
   if (f.kind) parts.push(eq(websiteLeads.kind, f.kind));
-  if (f.range && f.range !== "all") parts.push(lt(websiteLeads.createdAt, new Date(now.getTime() + 60_000)));
-  if (f.range === "today") parts.push(gte(websiteLeads.createdAt, istDayBounds(now).start));
-  if (f.range === "7d") parts.push(gte(websiteLeads.createdAt, new Date(now.getTime() - 7 * 86_400_000)));
-  if (f.range === "30d") parts.push(gte(websiteLeads.createdAt, new Date(now.getTime() - 30 * 86_400_000)));
+  if (f.range && f.range !== "all") parts.push(lt(websiteLeads.lastTapAt, new Date(now.getTime() + 60_000)));
+  if (f.range === "today") parts.push(gte(websiteLeads.lastTapAt, istDayBounds(now).start));
+  if (f.range === "7d") parts.push(gte(websiteLeads.lastTapAt, new Date(now.getTime() - 7 * 86_400_000)));
+  if (f.range === "30d") parts.push(gte(websiteLeads.lastTapAt, new Date(now.getTime() - 30 * 86_400_000)));
   const q = f.q?.trim();
   if (q) {
     const digits = q.replace(/\D/g, "");
@@ -93,12 +111,12 @@ function where(f: LeadFilters, now: Date): SQL | undefined {
   return parts.length ? and(...parts) : undefined;
 }
 
-/** One page of leads, newest first, plus the total that matches. */
+/** One page of leads, most recent tap first, plus the total that matches. Date filters use the latest tap. */
 export async function listWebsiteLeads(db: Db, f: LeadFilters, now = new Date()): Promise<{ rows: WebsiteLead[]; total: number }> {
   const w = where(f, now);
   const page = Math.max(1, f.page ?? 1);
   const [rows, [{ count }]] = await Promise.all([
-    db.select().from(websiteLeads).where(w).orderBy(desc(websiteLeads.createdAt)).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE),
+    db.select().from(websiteLeads).where(w).orderBy(desc(websiteLeads.lastTapAt)).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE),
     db.select({ count: sql<number>`count(*)::int` }).from(websiteLeads).where(w),
   ]);
   return { rows, total: count };

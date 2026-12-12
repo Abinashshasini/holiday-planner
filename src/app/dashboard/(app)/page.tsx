@@ -71,11 +71,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Website leads" description="People who left their number before tapping WhatsApp or Call on the website." />
+      <PageHeader title="Website leads" description="One row per person who left their number. It moves to the top and shows their latest interest each time they tap WhatsApp or Call again." />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Today" value={stats.today} />
-        <StatCard label="Last 7 days" value={stats.week} />
+        <StatCard label="New today" value={stats.today} />
+        <StatCard label="New in 7 days" value={stats.week} />
         <StatCard label="WhatsApp / Call" value={`${stats.weekWhatsapp} / ${stats.weekCall}`} hint="Last 7 days" />
         <StatCard label="From ads" value={stats.weekFromAds} hint="Last 7 days" />
       </div>
@@ -135,8 +135,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                 <Contact l={l} />
                 <p className="text-sm">{interest(l)}</p>
                 <p className="text-muted-foreground text-xs">
-                  {when(l.createdAt)} · {sourceLabel(l)}
-                  {l.repeatCount ? ` · tapped ${l.repeatCount + 1}×` : ""}
+                  {when(l.lastTapAt)} · {sourceLabel(l)}
+                  {l.repeatCount ? ` · ${l.repeatCount + 1} taps, first ${when(l.createdAt)}` : ""}
                 </p>
               </li>
             ))}
@@ -146,11 +146,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>When</TableHead>
+                  <TableHead>Last tap</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Mobile</TableHead>
                   <TableHead>Tapped</TableHead>
-                  <TableHead>Interested in</TableHead>
+                  <TableHead>Interested in (latest)</TableHead>
                   <TableHead>Came from</TableHead>
                 </TableRow>
               </TableHeader>
@@ -158,8 +158,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                 {rows.map((l) => (
                   <TableRow key={l.id}>
                     <TableCell className="text-muted-foreground align-top whitespace-nowrap">
-                      {when(l.createdAt)}
-                      {l.repeatCount ? <span className="block text-xs">tapped {l.repeatCount + 1}×</span> : null}
+                      {when(l.lastTapAt)}
+                      {l.repeatCount ? <span className="block text-xs">{l.repeatCount + 1} taps · first {when(l.createdAt)}</span> : null}
                     </TableCell>
                     <TableCell className="align-top font-medium">{l.name}</TableCell>
                     <TableCell className="align-top"><Contact l={l} /></TableCell>

@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { SanityPackage } from "@/sanity/queries";
 import PackageCard from "@/components/site/PackageCard";
-import { HOURS, PHONE_DISPLAY, telLink, whatsappLink, type CarRate, type Faq, type Review } from "@/components/site/data";
+import { HOURS, PHONE_DISPLAY, telLink, whatsappLink, type CarRate, type Faq } from "@/components/site/data";
+import ReviewCards from "@/components/reviews/ReviewCards";
+import type { Review } from "@/sanity/reviews";
 import { ratingLabel, type GoogleRating } from "@/sanity/siteContent";
 import { ChatIcon, PhoneIcon } from "@/components/site/icons";
 import { Band, Divider, TONES } from "@/components/site/Band";
@@ -10,9 +12,9 @@ import { Band, Divider, TONES } from "@/components/site/Band";
 const HERO_IMAGE = "https://res.cloudinary.com/dcudnuu04/image/upload/v1773506046/odisha-desktop_s0n0fu.webp";
 
 const TEMPLES = [
-  { name: "Jagannath Temple", place: "Puri", src: "https://res.cloudinary.com/dcudnuu04/image/upload/v1775905337/Gemini_Generated_Image_16zxea16zxea16zx_xsrd2x.png" },
-  { name: "Sun Temple", place: "Konark", src: "https://res.cloudinary.com/dcudnuu04/image/upload/v1775905333/gvt0v4pvbeklidmrphvk_rvohcy.webp" },
-  { name: "Lingaraj Temple", place: "Bhubaneswar", src: "https://res.cloudinary.com/dcudnuu04/image/upload/v1775905333/cqpet9r6amzgfrdd6ajr_zb0pq9.webp" },
+  { name: "Jagannath Temple", place: "Puri", src: "https://res.cloudinary.com/dcudnuu04/image/upload/v1797054403/Gemini_Generated_Image_16zxea16zxea16zx_xsrd2x.webp" },
+  { name: "Sun Temple", place: "Konark", src: "https://res.cloudinary.com/dcudnuu04/image/upload/v1797054513/kwrdyrrkfanxdobdqibj_heg7i3.webp" },
+  { name: "Lingaraj Temple", place: "Bhubaneswar", src: "https://res.cloudinary.com/dcudnuu04/image/upload/v1797054599/cqpet9r6amzgfrdd6ajr_zb0pq9.webp" },
 ];
 
 const PLACES = ["Puri", "Konark", "Chilika", "Gangasagar", "Satkosia", "Bhubaneswar"];
@@ -55,7 +57,7 @@ export function Hero({ rating }: { rating: GoogleRating }) {
             <span className="text-sm text-white/85">Car with driver, any route</span>
           </Link>
         </div>
-        <p className="text-sm text-white/85">{ratingLabel(rating)} · 500+ travellers · Bhubaneswar team since 2016</p>
+        <p className="text-sm text-white/85">{ratingLabel(rating)} · 500+ travellers · Bhubaneswar team since 2023</p>
         <Link href="/gangasagar-mela-2027" className="hp-glass self-start rounded-full px-4 py-2 text-sm font-medium hover:bg-white/20">
           Gangasagar Mela · Makar Sankranti, 15 Jan 2027 · <span className="underline underline-offset-4">Plan your trip →</span>
         </Link>
@@ -111,7 +113,7 @@ export function PlacesMarquee() {
 
 export function HowItWorks() {
   return (
-    <Band tone="ink" next="wash" shape="curve" aria-labelledby="how-title">
+    <Band tone="ink" next="cream" shape="curve" aria-labelledby="how-title">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-11 px-5 py-16 md:px-6 md:py-[72px]">
         <h2 id="how-title" className="font-serif text-[34px] font-medium">
           How booking works
@@ -245,22 +247,16 @@ export function Reviews({ reviews, rating }: { reviews: Review[]; rating: Google
           <p className="text-[15px] text-saffron-light">{ratingLabel(rating)}</p>
         )}
       </div>
-      <ul className="grid gap-6 md:grid-cols-3">
-        {reviews.map((r) => (
-          <li key={r.name} className="flex">
-            <figure className="m-0 flex flex-col gap-4 rounded-[20px] border border-line bg-white p-6">
-              <blockquote className="font-serif text-[19px] leading-[1.45]">“{r.text}”</blockquote>
-              <figcaption className="mt-auto text-sm text-soft">
-                <strong className="text-ink">{r.name}</strong> · {r.trip}
-              </figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
+      {reviews.length ? <ReviewCards reviews={reviews} /> : null}
+      {reviews.length ? (
+        <Link href="/about#say" className="self-start font-semibold text-saffron-light underline underline-offset-4">
+          Read more reviews
+        </Link>
+      ) : null}
       <div className="flex flex-col gap-3 pt-4 md:max-w-[640px]">
         <h3 className="font-serif text-[26px] font-medium">Who we are</h3>
         <p className="text-body">
-          A small Bhubaneswar team that has planned Odisha trips since 2016. When you call, you talk to the person who plans your trip — not a call centre.{" "}
+          A small Bhubaneswar team that has planned Odisha trips since 2023. When you call, you talk to the person who plans your trip — not a call centre.{" "}
           <Link href="/about" className="font-semibold text-saffron-light underline underline-offset-4">
             More about us
           </Link>
@@ -278,14 +274,20 @@ export function FaqSection({ faqs }: { faqs: Faq[] }) {
         <h2 id="faq-title" className="font-serif text-[34px] font-medium">
           Before you ask
         </h2>
-        <dl className="grid gap-x-12 gap-y-7 md:grid-cols-2">
+        <p className="-mt-4 text-body">
+          Something else? Call or WhatsApp <a href={telLink} className="font-semibold underline underline-offset-4">{PHONE_DISPLAY}</a>.
+        </p>
+        <div className="grid items-start gap-x-8 gap-y-3 md:grid-cols-2">
           {faqs.map((f) => (
-            <div key={f.q}>
-              <dt className="text-[17px] font-semibold">{f.q}</dt>
-              <dd className="mt-1.5 text-body">{f.a}</dd>
-            </div>
+            <details key={f.q} className="group rounded-2xl border border-line bg-white px-5 open:pb-4">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span aria-hidden="true" className="text-xl leading-none text-soft transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="text-body">{f.a}</p>
+            </details>
           ))}
-        </dl>
+        </div>
       </div>
     </Band>
   );

@@ -17,23 +17,17 @@ export default defineConfig({
         S.list()
           .title("Content")
           .items([
-            // One fixed document: car rates, reviews, FAQs, Google rating.
+            // One fixed document: car rates, FAQs, Google rating.
             S.listItem()
               .title("Website content")
               .id("siteContent")
               .child(S.document().schemaType("siteContent").documentId("siteContent").title("Website content")),
             S.listItem()
+              .title("Reviews")
+              .child(S.documentTypeList("review").title("Reviews").defaultOrdering([{ field: "date", direction: "desc" }])),
+            S.listItem()
               .title("Tour Packages")
               .child(S.documentTypeList("package").title("Tour Packages")),
-            S.listItem()
-              .title("Callback Requests")
-              .child(
-                S.documentTypeList("lead")
-                  .title("Callback Requests")
-                  .defaultOrdering([
-                    { field: "submittedAt", direction: "desc" },
-                  ]),
-              ),
           ]),
     }),
     visionTool(),

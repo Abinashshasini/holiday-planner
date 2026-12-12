@@ -7,12 +7,11 @@ import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import MobileActionBar from "@/components/site/MobileActionBar";
 import { ADDRESS, EMAIL, PHONE_E164, SITE_NAME, SITE_URL } from "@/components/site/data";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import localFont from "next/font/local";
 
 // Headings: Fraunces (variable weight). Body: Inter. Self-hosted by next/font, so no
 // request to Google from the visitor's browser and no layout shift when they load.
-// The old pages use --font-display / --font-main too, so they pick up the new fonts as well.
 const fraunces = Fraunces({
   subsets: ["latin"],
   display: "swap",
@@ -23,14 +22,6 @@ const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-main",
-});
-
-// Only a few old pages use the mono font: don't preload it everywhere.
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-mono",
-  preload: false,
 });
 
 // Font for the dashboard (/dashboard) only. Not preloaded, so public pages don't download it.
@@ -90,7 +81,7 @@ const organizationJsonLd = {
   description: DESCRIPTION,
   telephone: PHONE_E164,
   email: EMAIL,
-  foundingDate: "2016",
+  foundingDate: "2023",
   address: {
     "@type": "PostalAddress",
     streetAddress: ADDRESS.street,
@@ -125,10 +116,8 @@ const websiteJsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable} ${geist.variable}`}>
+    <html lang="en-IN" className={`${fraunces.variable} ${inter.variable} ${geist.variable}`}>
       <head>
-        {/* Old pages use Framer Motion; this lets their CSS fallback show content without JavaScript. */}
-        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('fm-ready')` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
       </head>

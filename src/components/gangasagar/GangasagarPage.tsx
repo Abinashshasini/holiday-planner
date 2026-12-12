@@ -3,7 +3,7 @@ import { getAllPackages } from "@/sanity/queries";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
 import PackageCard from "@/components/site/PackageCard";
 import { Band } from "@/components/site/Band";
-import { PAGE_IMAGES, PHONE_DISPLAY, SITE_URL, telLink, whatsappLink } from "@/components/site/data";
+import { PAGE_IMAGES, PHONE_DISPLAY, SITE_URL, telLink, whatsappLink, ogImages } from "@/components/site/data";
 import { ChatIcon, PhoneIcon } from "@/components/site/icons";
 
 /**
@@ -257,15 +257,15 @@ export function gangasagarMetadata(lang: Lang) {
   const c = COPY[lang];
   const description =
     lang === "en"
-      ? "Gangasagar Mela 2027 dates (Makar Sankranti, 15 Jan), how to reach Sagar Island from Kolkata, tips for the crowd, and trip packages from a Bhubaneswar travel team."
+      ? "Gangasagar Mela 2027 dates (Makar Sankranti, 15 Jan), how to reach Sagar Island from Kolkata, tips for the crowd, and trip packages."
       : "গঙ্গাসাগর মেলা ২০২৭-এর তারিখ (মকর সংক্রান্তি, ১৫ জানুয়ারি), কলকাতা থেকে সাগরদ্বীপ যাওয়ার পথ, দরকারি পরামর্শ আর যাত্রার প্যাকেজ।";
   return {
-    title: lang === "en" ? "Gangasagar Mela 2027: Dates, Route & Packages" : "গঙ্গাসাগর মেলা ২০২৭: তারিখ, যাওয়ার পথ ও প্যাকেজ",
+    title: lang === "en" ? "Gangasagar Mela 2027: Dates, Route & Packages" : { absolute: "গঙ্গাসাগর মেলা ২০২৭: তারিখ, যাওয়ার পথ ও প্যাকেজ" },
     description,
     alternates: {
       canonical: PATHS[lang],
       languages: { "en-IN": PATHS.en, "bn-IN": PATHS.bn, "x-default": PATHS.en },
     },
-    openGraph: { url: `${SITE_URL}${PATHS[lang]}`, title: c.crumb, description, locale: lang === "en" ? "en_IN" : "bn_IN" },
+    openGraph: { url: `${SITE_URL}${PATHS[lang]}`, title: c.crumb, description, locale: lang === "en" ? "en_IN" : "bn_IN", images: ogImages(PAGE_IMAGES.packages, c.crumb) },
   };
 }

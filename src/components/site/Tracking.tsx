@@ -72,6 +72,56 @@ async function postLead(
   }
 }
 
+/** Counts the tap and what happened: left their number, skipped, or closed the pop-up. */
+function logClick(info: Pending, outcome: "lead" | "skipped" | "closed") {
+  beacon("/api/click", {
+    type: info.kind,
+    outcome,
+    page: window.location.pathname,
+    packageSlug: info.packageSlug,
+    ...campaignSummary(),
+  });
+}
+
+/** Opens WhatsApp (with the ref code in the message) or the dialer. */
+function go(info: Pending, ref: string | null) {
+  window.location.assign(
+    info.kind === "whatsapp" ? withRef(info.href, ref) : info.href,
+  );
+}
+
+async function sendLead(
+  info: Pending,
+  name: string,
+  phone: string,
+  timeoutMs: number,
+) {
+  const eventId = newEventId();
+  const ref = await postLead(
+    {
+      source: info.kind === "call" ? "call_popup" : "whatsapp_popup",
+      name,
+      phone,
+      service: info.service,
+      packageName: info.packageName,
+      packageSlug: info.packageSlug,
+      page: window.location.pathname,
+      consent: true,
+      eventId,
+      attribution: attributionForLead(),
+    },
+    timeoutMs,
+  );
+  if (ref)
+    trackEvent(
+      "generate_lead",
+      "Lead",
+      { method: `${info.kind}_popup` },
+      eventId,
+    );
+  return ref;
+}
+
 export default function Tracking() {
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -79,6 +129,8 @@ export default function Tracking() {
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ name?: string; phone?: string }>({});
+  const [saved, setSaved] = useState<{ name: string; phone: string } | null>(null);
+  const [opens, setOpens] = useState(0);
 
   const firstView = useRef(true);
   useEffect(() => {
@@ -133,15 +185,16 @@ export default function Tracking() {
         method: kind,
       });
 
-      const saved = savedContact();
-      if (saved) {
-        // They gave their number before: log this enquiry too, then go straight to WhatsApp.
+      // Asked once per browser: if they already gave their name and number, save this enquiry too
+      // (it shows on the dashboard and alerts Telegram) and go straight to WhatsApp / the dialer.
+      const known = savedContact();
+      if (known) {
         logClick(info, "lead");
-        void sendLead(info, saved.name, saved.phone, 2500).then((ref) =>
-          go(info, ref),
-        );
+        void sendLead(info, known.name, known.phone, 2500).then((ref) => go(info, ref));
         return;
       }
+      setSaved(null);
+      setOpens((n) => n + 1); // fresh form each time, so the saved details show
       resolved.current = false;
       setPending(info);
       setError({});
@@ -150,56 +203,6 @@ export default function Tracking() {
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
   }, []);
-
-  /** Counts the tap and what happened: left their number, skipped, or closed the pop-up. */
-  function logClick(info: Pending, outcome: "lead" | "skipped" | "closed") {
-    beacon("/api/click", {
-      type: info.kind,
-      outcome,
-      page: window.location.pathname,
-      packageSlug: info.packageSlug,
-      ...campaignSummary(),
-    });
-  }
-
-  /** Opens WhatsApp (with the ref code in the message) or the dialer. */
-  function go(info: Pending, ref: string | null) {
-    window.location.assign(
-      info.kind === "whatsapp" ? withRef(info.href, ref) : info.href,
-    );
-  }
-
-  async function sendLead(
-    info: Pending,
-    name: string,
-    phone: string,
-    timeoutMs: number,
-  ) {
-    const eventId = newEventId();
-    const ref = await postLead(
-      {
-        source: info.kind === "call" ? "call_popup" : "whatsapp_popup",
-        name,
-        phone,
-        service: info.service,
-        packageName: info.packageName,
-        packageSlug: info.packageSlug,
-        page: window.location.pathname,
-        consent: true,
-        eventId,
-        attribution: attributionForLead(),
-      },
-      timeoutMs,
-    );
-    if (ref)
-      trackEvent(
-        "generate_lead",
-        "Lead",
-        { method: `${info.kind}_popup` },
-        eventId,
-      );
-    return ref;
-  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -256,7 +259,12 @@ export default function Tracking() {
       onClose={onDialogClose}
       className="m-auto w-[calc(100%-2rem)] max-w-[420px] rounded-[24px] bg-cream p-0 text-ink shadow-2xl backdrop:bg-black/55"
     >
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
+      <form
+        key={opens}
+        onSubmit={submit}
+        noValidate
+        className="flex flex-col gap-4 p-6"
+      >
         <div className="flex items-start justify-between gap-4">
           <h2
             id="wa-title"
@@ -285,6 +293,7 @@ export default function Tracking() {
           <input
             id="wa-name"
             name="name"
+            defaultValue={saved?.name}
             autoComplete="name"
             autoFocus
             className={field}
@@ -304,6 +313,7 @@ export default function Tracking() {
           <input
             id="wa-phone"
             name="phone"
+            defaultValue={saved?.phone}
             type="tel"
             inputMode="tel"
             autoComplete="tel-national"

@@ -5,13 +5,13 @@ import { blogPosts } from "@/utils/blogPosts";
 import { Band } from "@/components/site/Band";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
 import { formatDate } from "@/components/site/text";
-import { SITE_NAME, SITE_URL, PAGE_IMAGES } from "@/components/site/data";
+import { SITE_NAME, SITE_URL, PAGE_IMAGES, ogImages } from "@/components/site/data";
 
 export const metadata: Metadata = {
-  title: "Odisha Travel Blog — Guides, Temples, Food and Tips",
+  title: "Odisha Travel Blog: Temples, Food & Tips",
   description: "Practical Odisha travel guides from a Bhubaneswar team: temple timings and dress codes, the best time to visit, what to eat, and how to plan your route.",
   alternates: { canonical: "/blog" },
-  openGraph: { url: `${SITE_URL}/blog`, title: "Odisha Travel Blog | Holiday Planner" },
+  openGraph: { url: `${SITE_URL}/blog`, title: "Odisha Travel Blog | Holiday Planner", images: ogImages(PAGE_IMAGES.konark, "Konark Sun Temple") },
 };
 
 export default function BlogPage() {

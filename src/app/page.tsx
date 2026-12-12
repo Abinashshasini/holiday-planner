@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getAllPackages } from "@/sanity/queries";
 import { SITE_URL } from "@/components/site/data";
+import { getHomeReviews } from "@/sanity/reviews";
 import { getSiteContent } from "@/sanity/siteContent";
+import WhatToExpect from "@/components/home/WhatToExpect";
 import { CarRates, ContactBand, FaqSection, Hero, HowItWorks, PackagesSection, PlacesMarquee, Reviews, TempleStrip } from "@/components/home/HomeSections";
 
 // Rebuilt at most every hour; a Sanity publish refreshes it at once through /api/revalidate.
@@ -10,7 +12,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: { absolute: "Odisha & Gangasagar Tour Packages, Car Rental | Holiday Planner" },
   description:
-    "Puri, Konark, Chilika and Gangasagar tour packages with hotel, car and darshan help. Cars with driver from ₹1,800 a day. One clear price on WhatsApp within an hour.",
+    "Puri, Konark, Chilika and Gangasagar tour packages with hotel, car and darshan help. Cars with driver from ₹1,800 a day. One clear price on WhatsApp.",
   alternates: { canonical: "/" },
   openGraph: {
     url: SITE_URL,
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [packages, content] = await Promise.all([getAllPackages().catch(() => []), getSiteContent()]);
+  const [packages, content, reviews] = await Promise.all([getAllPackages().catch(() => []), getSiteContent(), getHomeReviews()]);
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -49,9 +51,10 @@ export default async function Home() {
       <TempleStrip />
       <PlacesMarquee />
       <HowItWorks />
+      <WhatToExpect />
       <PackagesSection packages={packages} />
       <CarRates rates={content.carRates} />
-      <Reviews reviews={content.reviews} rating={content.rating} />
+      <Reviews reviews={reviews} rating={content.rating} />
       <FaqSection faqs={content.faqs} />
       <ContactBand />
     </>

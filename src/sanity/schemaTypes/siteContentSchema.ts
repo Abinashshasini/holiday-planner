@@ -1,8 +1,8 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
 /**
- * One document with the website text the team changes most often: car rates, reviews, FAQs and the
- * Google rating. The website falls back to the built-in text for any list left empty.
+ * One document with the website text the team changes most often: car rates, FAQs and the
+ * Google rating. Reviews are their own documents (see reviewSchema). The website falls back to the built-in text for any list left empty.
  */
 export default defineType({
   name: "siteContent",
@@ -28,24 +28,6 @@ export default defineType({
             defineField({ name: "night", title: "Night charge (₹)", type: "number", validation: (R) => R.required().integer().min(0) }),
           ],
           preview: { select: { title: "name", day8: "day8" }, prepare: ({ title, day8 }) => ({ title, subtitle: day8 != null ? `₹${day8} for 8 hrs` : "" }) },
-        }),
-      ],
-    }),
-    defineField({
-      name: "reviews",
-      title: "Reviews shown on the site",
-      description: "Copy real reviews from Google with the person's name as it appears there.",
-      type: "array",
-      of: [
-        defineArrayMember({
-          type: "object",
-          name: "review",
-          fields: [
-            defineField({ name: "name", title: "Name", type: "string", validation: (R) => R.required() }),
-            defineField({ name: "trip", title: "Trip", type: "string", description: "e.g. Puri & Konark, 3 days" }),
-            defineField({ name: "text", title: "Review", type: "text", rows: 4, validation: (R) => R.required().max(400) }),
-          ],
-          preview: { select: { title: "name", subtitle: "trip" } },
         }),
       ],
     }),

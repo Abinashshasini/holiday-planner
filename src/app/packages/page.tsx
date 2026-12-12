@@ -4,7 +4,7 @@ import { Band } from "@/components/site/Band";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
 import PackageCard from "@/components/site/PackageCard";
 import { ContactBand } from "@/components/home/HomeSections";
-import { PHONE_DISPLAY, SITE_URL, telLink, PAGE_IMAGES } from "@/components/site/data";
+import { PHONE_DISPLAY, SITE_URL, telLink, PAGE_IMAGES, ogImages } from "@/components/site/data";
 
 export const revalidate = 3600;
 
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Odisha & Gangasagar Tour Packages with Prices",
     description,
     alternates: { canonical: "/packages" },
-    openGraph: { url: `${SITE_URL}/packages`, title: "Odisha & Gangasagar Tour Packages | Holiday Planner", description },
+    openGraph: { url: `${SITE_URL}/packages`, title: "Odisha & Gangasagar Tour Packages | Holiday Planner", description, images: ogImages(PAGE_IMAGES.tours, "Odisha tour packages") },
   };
 }
 
@@ -41,7 +41,7 @@ export default async function PackagesPage() {
         crumbs={[{ name: "Tour packages", href: "/packages" }]}
         eyebrow={packages.length ? `${packages.length} packages · every plan can be changed` : "Every plan can be changed"}
         title="Tour packages"
-        image={PAGE_IMAGES.packages}
+        image={PAGE_IMAGES.tours}
         lead={<p>Price per person, two people sharing a room. Hotel, car with driver and darshan help are included; each package lists exactly what is and isn&rsquo;t.</p>}
       />
 

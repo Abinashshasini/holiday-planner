@@ -18,8 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return { title: "Post not found", robots: { index: false } };
   const description = post.excerpt.length > 158 ? `${post.excerpt.slice(0, 157).replace(/\s+\S*$/, "")}…` : post.excerpt;
   return {
-    // Long titles skip the "| Holiday Planner" suffix so search results don't cut them.
-    title: post.title.length > 55 ? { absolute: post.title } : post.title,
+    // Long titles skip the "| Holiday Planner" suffix so search results don't cut them; seoTitle keeps them under ~60.
+    title: (post.seoTitle ?? post.title).length > 47 ? { absolute: post.seoTitle ?? post.title } : (post.seoTitle ?? post.title),
     description,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {

@@ -1,15 +1,17 @@
+import { ADDRESS, EMAIL, PHONE_DISPLAY, ogImages, telLink } from "@/components/site/data";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Holiday Planner's privacy policy: how we collect, use, and protect your data when you book Odisha tours or car rentals.",
+    "What Holiday Planner collects when you call or WhatsApp us from the website, why, who handles it, and how to ask us to see or delete it.",
   alternates: { canonical: "/privacy" },
   robots: { index: true, follow: true },
   openGraph: {
+    images: ogImages(),
     title: "Privacy Policy",
     description:
-      "Holiday Planner's privacy policy: how we collect, use, and protect your data when you book Odisha tours or car rentals.",
+      "What Holiday Planner collects when you call or WhatsApp us from the website, why, who handles it, and how to ask us to see or delete it.",
     url: "https://www.holidayplanner.agency/privacy",
     type: "website",
     siteName: "Holiday Planner",
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Privacy Policy",
     description:
-      "Holiday Planner's privacy policy: how we collect, use, and protect your data when you book Odisha tours or car rentals.",
+      "What Holiday Planner collects when you call or WhatsApp us from the website, why, who handles it, and how to ask us to see or delete it.",
   },
 };
 
@@ -53,111 +55,148 @@ export default function PrivacyPage() {
         <h1 className="!mt-0 font-serif text-[clamp(2.2rem,4.5vw,3.2rem)] leading-tight font-medium text-ink">
           Privacy Policy
         </h1>
-        <p className="text-sm text-soft">
-          Last updated: April 2026
+        <p className="text-sm text-soft">Last updated: December 2026</p>
+
+        <p>
+          This page explains what Holiday Planner (&quot;we&quot;) collects when you use holidayplanner.agency, call us or
+          message us on WhatsApp, why we collect it, and what you can ask us to do with it. We follow India&apos;s Digital
+          Personal Data Protection Act, 2023.
         </p>
 
         <section>
-          <h2>
-            1. Information We Collect
-          </h2>
-          <p>
-            When you contact us, submit an inquiry, or book a tour or car rental
-            through Holiday Planner, we may collect the following information:
-          </p>
+          <h2>1. What we collect</h2>
           <ul>
-            <li>Full name</li>
-            <li>Mobile number</li>
             <li>
-              Travel preferences and trip details (shared voluntarily via
-              WhatsApp or our contact form)
+              <strong>Your name and mobile number</strong>, when you type them into the short form before a call or WhatsApp
+              chat. Pressing &quot;Skip&quot; sends nothing.
+            </li>
+            <li>
+              <strong>What you were looking at</strong>: the page, package or service (tour or car) you were interested in
+              when you tapped Call or WhatsApp.
+            </li>
+            <li>
+              <strong>How you found us</strong>: the website or ad that brought you here (for example a Google or Facebook
+              ad), the first page you opened, and the ad click IDs those services add to the link.
+            </li>
+            <li>
+              <strong>Basic technical details</strong>: your browser type, and a scrambled (hashed) form of your IP address
+              that we use only to stop spam. We do not store your IP address itself.
+            </li>
+            <li>
+              <strong>Trip details you share with us</strong> on WhatsApp or by phone: dates, number of travellers, pickup
+              places, ID for hotel check-in where a hotel requires it, and anything else needed to plan your trip.
+            </li>
+            <li>
+              <strong>Counts of button taps</strong> (for example &quot;Call tapped on the car rental page&quot;). These do not
+              include your name or number.
             </li>
           </ul>
           <p>
-            We do not collect payment card details directly — all payment
-            arrangements are handled via UPI, bank transfer, or other secure
-            channels communicated at the time of booking.
+            We do not collect card or bank details on this website. You pay us by UPI or bank transfer through your own
+            bank or payment app.
           </p>
         </section>
 
         <section>
-          <h2>
-            2. How We Use Your Information
-          </h2>
-          <p>The information you provide is used solely to:</p>
+          <h2>2. Why we use it</h2>
           <ul>
-            <li>Respond to your travel inquiries and service requests</li>
-            <li>Plan and confirm your tour packages or car bookings</li>
-            <li>Send booking confirmations and itinerary details</li>
-            <li>Provide on-trip support and updates</li>
+            <li>To call or message you back and plan the trip or car you asked about.</li>
+            <li>To confirm bookings and send vouchers, driver details and updates during your trip.</li>
+            <li>To understand which pages and ads bring us enquiries, so we spend less on ads that don&apos;t work.</li>
+            <li>To protect the website from spam and misuse.</li>
+          </ul>
+          <p>We do not sell or rent your personal data, and we do not send marketing messages unless you ask for them.</p>
+        </section>
+
+        <section>
+          <h2>3. Saved on your own device</h2>
+          <p>
+            After you enter your name and number once, your browser keeps them (in &quot;local storage&quot;) so we
+            don&apos;t ask again. Your browser also remembers which ad or website first brought you here. This stays on
+            your device; you can remove it any time by clearing this site&apos;s data in your browser settings.
+          </p>
+        </section>
+
+        <section>
+          <h2>4. Who else handles your data</h2>
+          <p>We use a few trusted services to run the website. Each one only gets what it needs:</p>
+          <ul>
+            <li>
+              <strong>Supabase</strong> stores enquiries (name, number, interest, source) in a secure database that only
+              our team can open.
+            </li>
+            <li>
+              <strong>Telegram</strong> delivers a private alert about each new enquiry to our team&apos;s phones.
+            </li>
+            <li>
+              <strong>Vercel</strong> hosts the website, and <strong>Upstash</strong> helps block spam.
+            </li>
+            <li>
+              <strong>Google</strong> (Tag Manager and Analytics) and <strong>Meta</strong> (Facebook Pixel) may be used to
+              measure visits and ad results. They set their own cookies. You can block them with your browser&apos;s
+              privacy settings or an ad blocker; the site still works.
+            </li>
+            <li>
+              <strong>Hotels, drivers and local partners</strong> receive the names and details needed to deliver your
+              booking.
+            </li>
           </ul>
           <p>
-            We do not sell, rent, or share your personal information with third
-            parties for marketing purposes.
+            Some of these services may store data on servers outside India. We may also share information if the law
+            requires it.
           </p>
         </section>
 
         <section>
-          <h2>
-            3. Data Storage
-          </h2>
+          <h2>5. How long we keep it</h2>
           <p>
-            Inquiry data submitted via our website contact form is stored
-            securely to facilitate follow-up. We retain this data only as long
-            as necessary to service your request. You may request deletion of
-            your data at any time by contacting us.
+            We keep enquiry and booking details for as long as we need them to serve you, and for as long as tax and
+            accounting rules require. Enquiries that never became a booking are deleted when no longer useful. You can ask
+            us to delete your details sooner (see below).
           </p>
         </section>
 
         <section>
-          <h2>
-            4. Cookies
-          </h2>
+          <h2>6. Your rights</h2>
+          <p>You can ask us to:</p>
+          <ul>
+            <li>tell you what personal data we hold about you;</li>
+            <li>correct it or bring it up to date;</li>
+            <li>delete it, unless we must keep it for a booking in progress or by law;</li>
+            <li>stop using it, by withdrawing your consent.</li>
+          </ul>
           <p>
-            Our website may use essential cookies to ensure basic functionality.
-            We do not use third-party advertising cookies or tracking pixels.
+            Send your request by WhatsApp, phone or email from the number or address you gave us. We reply within 7 days.
+            If you are not satisfied with our answer, you can complain to the Data Protection Board of India.
           </p>
         </section>
 
         <section>
-          <h2>
-            5. Third-Party Links
-          </h2>
+          <h2>7. Children</h2>
           <p>
-            Our website may contain links to third-party services such as
-            WhatsApp and Google Maps. These services have their own privacy
-            policies, and we are not responsible for their practices.
+            Bookings must be made by an adult. We collect children&apos;s details (such as name and age) only from a
+            parent or guardian, and only when needed for hotels or permits.
           </p>
         </section>
 
         <section>
-          <h2>
-            6. Contact Us
-          </h2>
-          <p>
-            If you have any questions about this privacy policy or wish to
-            request deletion of your data, please contact us:
-          </p>
+          <h2>8. Changes</h2>
+          <p>If we change how we use your data, we will update this page and the date at the top.</p>
+        </section>
+
+        <section>
+          <h2>9. Contact</h2>
+          <p>For any privacy question or request, contact Holiday Planner:</p>
           <ul>
             <li>
-              Email:{" "}
-              <a
-                href="mailto:holidayplannertravel@gmail.com"
-               
-              >
-                holidayplannertravel@gmail.com
-              </a>
+              Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
             </li>
             <li>
-              Phone:{" "}
-              <a
-                href="tel:+919861151591"
-               
-              >
-                +91 98611 51591
-              </a>
+              Phone or WhatsApp: <a href={telLink}>{PHONE_DISPLAY}</a>
             </li>
-            <li>Address: Bhubaneswar, Odisha, India</li>
+            <li>
+              Address: {ADDRESS.street}, {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postalCode}
+            </li>
           </ul>
         </section>
       </article>

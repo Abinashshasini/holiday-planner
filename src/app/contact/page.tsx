@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Band } from "@/components/site/Band";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
-import { ADDRESS, EMAIL, HOURS, PHONE_DISPLAY, SITE_NAME, SITE_URL, telLink, whatsappLink, PAGE_IMAGES } from "@/components/site/data";
+import { ADDRESS, EMAIL, HOURS, PHONE_DISPLAY, SITE_NAME, SITE_URL, telLink, whatsappLink, PAGE_IMAGES, ogImages } from "@/components/site/data";
 import { ChatIcon, PhoneIcon } from "@/components/site/icons";
 
 export const metadata: Metadata = {
   title: "Contact Us — Call or WhatsApp +91 98611 51591",
   description: `One number for calls and WhatsApp: ${PHONE_DISPLAY}, ${HOURS}. Office in Old Town, Bhubaneswar. Tell us your dates and who is coming.`,
   alternates: { canonical: "/contact" },
-  openGraph: { url: `${SITE_URL}/contact`, title: "Contact Holiday Planner" },
+  openGraph: { url: `${SITE_URL}/contact`, title: "Contact Holiday Planner", images: ogImages(PAGE_IMAGES.contact, "Holiday Planner, Bhubaneswar") },
 };
 
 const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${SITE_NAME}, ${ADDRESS.street}, ${ADDRESS.city} ${ADDRESS.postalCode}`)}`;
@@ -81,7 +81,7 @@ export default function ContactPage() {
             <li>✓ The hotel level you like: budget, 3-star or 4-star</li>
             <li>✓ For a car: pickup place and time, and where to</li>
           </ul>
-          <p className="text-sm text-[#CFC8BC]">To confirm, pay a 10% advance by UPI or bank transfer. The rest is paid closer to your travel date.</p>
+          <p className="text-sm text-[#CFC8BC]">To confirm, pay a 10% advance by UPI (details at the bottom of the page) or bank transfer. The rest is paid closer to your travel date.</p>
         </section>
       </div>
       </Band>

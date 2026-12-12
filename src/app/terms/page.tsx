@@ -1,3 +1,4 @@
+import { ogImages, PHONE_DISPLAY, UPI_ID, UPI_NAME } from "@/components/site/data";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
   robots: { index: true, follow: true },
   openGraph: {
+    images: ogImages(),
     title: "Terms of Service",
     description:
       "Holiday Planner's terms of service: booking policies, cancellation rules & responsibilities for Odisha tour packages and car rentals.",
@@ -54,7 +56,7 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p className="text-sm text-soft">
-          Last updated: April 2026
+          Last updated: December 2026
         </p>
 
         <section>
@@ -83,8 +85,18 @@ export default function TermsPage() {
               The balance is due as specified in your booking confirmation.
             </li>
             <li>
-              We accept payment via UPI, bank transfer, and other methods
-              communicated at the time of booking.
+              We accept payment by UPI and bank transfer. Pay only to the UPI ID shown at the bottom of this website
+              ({UPI_ID}, in the name of {UPI_NAME}) or to bank details sent from our number {PHONE_DISPLAY}, and only
+              after we confirm your booking on WhatsApp. We cannot be responsible for payments made to anyone else.
+            </li>
+            <li>
+              Prices on this website are starting prices. The price in your booking confirmation is final. Rates can be
+              higher in peak season, such as Rath Yatra week and December–January.
+            </li>
+            <li>
+              Car rates cover the hours and kilometres stated (for example 8 hrs / 80 km). Extra kilometres, extra hours
+              and the night charge are billed at the rates on our car rental page. Fuel and the driver&apos;s allowance are
+              included; tolls and parking are paid separately.
             </li>
             <li>
               Prices quoted are per the agreed itinerary and do not include

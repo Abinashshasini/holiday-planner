@@ -1,6 +1,8 @@
 export interface BlogPost {
   slug: string;
   title: string;
+  /** Shorter title for search results (≤ 60 characters), when `title` is long. */
+  seoTitle?: string;
   excerpt: string;
   category: string;
   readTime: string;
@@ -91,6 +93,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "jagannath-temple-puri-darshan-guide",
+    seoTitle: "Jagannath Temple Puri: Darshan Guide for First-Timers",
     title:
       "Jagannath Temple Puri: Complete Darshan Guide for First-Time Visitors",
     excerpt:
@@ -163,6 +166,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "konark-sun-temple-visitor-guide",
+    seoTitle: "Konark Sun Temple Guide: History, Timings, Getting There",
     title:
       "Konark Sun Temple: Complete Visitor Guide — History, Timings & Getting There",
     excerpt:
@@ -229,6 +233,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "daringbadi-kashmir-of-odisha",
+    seoTitle: "Daringbadi, the Kashmir of Odisha: Travel Guide",
     title: "Daringbadi — Kashmir of Odisha: A Complete Travel Guide",
     excerpt:
       "Daringbadi is a hill station in Kandhamal district that experiences snowfall in winter, earning it the name 'Kashmir of Odisha'. Discover the best time to visit, what to do, and how to reach this hidden Odisha gem.",
@@ -292,6 +297,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "chilika-lake-dolphin-safari",
+    seoTitle: "Chilika Dolphin Safari: Best Time, Boat Routes, Tips",
     title:
       "Chilika Lake Dolphin Safari — Best Time, Boat Routes & What to Expect",
     excerpt:

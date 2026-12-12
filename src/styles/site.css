@@ -90,6 +90,10 @@
 }
 .site:has(.hp-photo-top) .site-header .hdr-cta,
 .site[data-home] .site-header .hdr-cta { background: #fff; color: var(--color-ink); }
+.site:has(.hp-photo-top) .site-header .logo-on-cream,
+.site[data-home] .site-header .logo-on-cream { display: none; }
+.site:has(.hp-photo-top) .site-header .logo-on-photo,
+.site[data-home] .site-header .logo-on-photo { display: block; }
 
 /* Keep the mobile call / WhatsApp bar from covering the footer. */
 @media (max-width: 767px) {
@@ -135,3 +139,11 @@
 .hp-prose table { width: 100%; border-collapse: collapse; font-size: 0.95rem; display: block; overflow-x: auto; }
 .hp-prose th, .hp-prose td { border-bottom: 1px solid var(--color-line); padding: 0.6em 0.8em; text-align: left; }
 .hp-prose img { border-radius: 16px; }
+
+/* "What to expect" road on the homepage: the centre line moves and a small car drives along it. */
+.hp-road-car { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hp-road-dash { animation: hp-road 1.2s linear infinite; }
+  @keyframes hp-road { to { stroke-dashoffset: -28; } }
+  .hp-road-car { display: inline; }
+}

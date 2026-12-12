@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { Band } from "@/components/site/Band";
-import { getSiteContent } from "@/sanity/siteContent";
+import { getAllReviews } from "@/sanity/reviews";
+import { getSiteContent, ratingLabel } from "@/sanity/siteContent";
+import ReviewCards from "@/components/reviews/ReviewCards";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
 import { ContactBand } from "@/components/home/HomeSections";
-import { HOURS, SITE_NAME, SITE_URL, PAGE_IMAGES } from "@/components/site/data";
+import { HOURS, SITE_NAME, SITE_URL, PAGE_IMAGES, ogImages } from "@/components/site/data";
 
 export const metadata: Metadata = {
-  title: "About Us — A Bhubaneswar Travel Team Since 2016",
+  title: "About Us — A Bhubaneswar Travel Team Since 2023",
   description:
-    "Holiday Planner is a small Bhubaneswar team planning Odisha and Gangasagar trips since 2016. Licensed guides, background-checked drivers, hotels we have checked ourselves.",
+    "A small Bhubaneswar team planning Odisha and Gangasagar trips since 2023: licensed guides, background-checked drivers and hotels we have seen ourselves.",
   alternates: { canonical: "/about" },
-  openGraph: { url: `${SITE_URL}/about`, title: "About Holiday Planner" },
+  openGraph: { url: `${SITE_URL}/about`, title: "About Holiday Planner", images: ogImages(PAGE_IMAGES.about, "Konark Sun Temple, Odisha") },
 };
 
 const PROMISES = [
@@ -21,16 +23,14 @@ const PROMISES = [
 ];
 
 const MILESTONES = [
-  { year: "2016", title: "One car, one notebook", text: "We started with a single Innova and a handwritten list of Odisha's hidden places. Our first guests were a family of four from Mumbai who wanted to see the real Odisha." },
-  { year: "2018", title: "More cars, more places", text: "The fleet grew past 10 vehicles, and we opened tribal routes into Koraput and Mayurbhanj." },
-  { year: "2021", title: "Through the pandemic", text: "We planned private trips in sanitised cars, and when travel opened again, hundreds of families called us first." },
+  { year: "2023", title: "Started in Bhubaneswar", text: "We began planning Odisha trips and car rentals for families and pilgrims, with one number to call and the same person looking after the whole trip." },
   { year: "2024", title: "WhatsApp-first, still personal", text: "Live GPS tracking and booking on WhatsApp, with the same personal care. 500+ travellers and counting." },
 ];
 
 export const revalidate = 3600;
 
 export default async function AboutPage() {
-  const { reviews: REVIEWS, rating } = await getSiteContent();
+  const [{ rating }, reviews] = await Promise.all([getSiteContent(), getAllReviews()]);
   const aboutJsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
@@ -45,18 +45,18 @@ export default async function AboutPage() {
       <PageIntro
         next="white"
         crumbs={[{ name: "About us", href: "/about" }]}
-        eyebrow="Bhubaneswar · since 2016"
+        eyebrow="Bhubaneswar · since 2023"
         title="We plan Odisha trips the way we'd plan them for our own family."
         lead={
           <p>
-            Holiday Planner began in 2016 with one belief: Odisha deserves better than cookie-cutter tourism. We are still a small team, and the person who answers your call is the person who plans your trip.
+            Holiday Planner began in 2023 with one belief: Odisha deserves better than cookie-cutter tourism. We are still a small team, and the person who answers your call is the person who plans your trip.
           </p>
         }
-        image={PAGE_IMAGES.lingaraj}
+        image={PAGE_IMAGES.about}
         actions={
           <dl className="grid max-w-[36rem] grid-cols-3 gap-3">
             {[
-              ["Since", "2016"],
+              ["Since", "2023"],
               ["Travellers", "500+"],
               ["On Google", `★ ${rating.value.toFixed(1)}`],
             ].map(([k, v]) => (
@@ -114,21 +114,19 @@ export default async function AboutPage() {
         </div>
       </Band>
 
-      <Band tone="cream" next="ink" shape="tilt" aria-labelledby="say">
+      <Band tone="cream" next="ink" shape="tilt" id="say" aria-labelledby="say-title" className="scroll-mt-6">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 py-14 md:px-6">
-        <h2 id="say" className="font-serif text-[32px] font-medium">What travellers say</h2>
-        <ul className="grid gap-6 md:grid-cols-3">
-          {REVIEWS.map((r) => (
-            <li key={r.name} className="flex">
-              <figure className="m-0 flex flex-col gap-4 rounded-[20px] border border-line bg-white p-6">
-                <blockquote className="font-serif text-[19px] leading-[1.45]">“{r.text}”</blockquote>
-                <figcaption className="mt-auto text-sm text-soft">
-                  <strong className="text-ink">{r.name}</strong> · {r.trip}
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
+        <h2 id="say-title" className="font-serif text-[32px] font-medium">What travellers say</h2>
+        <p className="-mt-4 text-soft">
+          {rating.url ? (
+            <a href={rating.url} target="_blank" rel="noopener" className="underline underline-offset-4">
+              {ratingLabel(rating)} · Read all on Google
+            </a>
+          ) : (
+            ratingLabel(rating)
+          )}
+        </p>
+        {reviews.length ? <ReviewCards reviews={reviews} /> : <p className="text-body">Reviews are coming soon.</p>}
         </div>
       </Band>
 
