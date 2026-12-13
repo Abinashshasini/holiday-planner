@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@/lib/db/types";
 import { createTestDb } from "@/lib/test/db";
-import { leadStats, listWebsiteLeads, saveWebsiteLead, sourceLabel, WebsiteLeadError } from "./website-leads";
+import { leadStats, listWebsiteLeads, saveWebsiteLead, sourceLabel, unsavedLead, WebsiteLeadError } from "./website-leads";
 
 let db: Db;
 const NOW = new Date("2026-12-11T10:00:00Z"); // 15:30 IST
@@ -29,6 +29,21 @@ describe("website leads", () => {
     expect(r.lead.utmCampaign).toBe("dec"); // the first ad is kept
     const { total } = await listWebsiteLeads(db, { range: "all" }, NOW);
     expect(total).toBe(1);
+  });
+
+  it("stores trip details from the trip form and keeps them on a later plain tap", async () => {
+    const T = new Date(NOW.getTime() - 60 * 86_400_000); // long ago, so the counts below don't change
+    const r = await saveWebsiteLead(
+      db,
+      { kind: "whatsapp", name: "Mita", phone: "9338000001", trigger: "timer", packageName: "Gangasagar Mela", travelMonth: "Jan 2027", adults: 4, children: 2, fromCity: "Kolkata", hotel: "3 star", message: "Mother uses a wheelchair" },
+      T,
+    );
+    expect(r.lead).toMatchObject({ trigger: "timer", travelMonth: "Jan 2027", adults: 4, children: 2, fromCity: "Kolkata", hotel: "3 star" });
+    const tap = await saveWebsiteLead(db, { kind: "call", name: "Mita", phone: "9338000001", page: "/contact" }, new Date(T.getTime() + 60_000));
+    expect(tap.kind).toBe("repeat");
+    expect(tap.lead).toMatchObject({ trigger: "tap", travelMonth: "Jan 2027", adults: 4, children: 2, message: "Mother uses a wheelchair" });
+    const again = await saveWebsiteLead(db, { kind: "whatsapp", name: "Mita", phone: "9338000001", trigger: "rfi", adults: 2, children: 0 }, new Date(T.getTime() + 120_000));
+    expect(again.lead).toMatchObject({ trigger: "rfi", adults: 2, children: 0, travelMonth: "Jan 2027" });
   });
 
   it("is still the same row days later", async () => {
@@ -59,5 +74,36 @@ describe("website leads", () => {
     expect(sourceLabel({ utmSource: null, utmMedium: null, utmCampaign: null, gclid: "abc", fbclid: null, referrer: null })).toBe("Google ad");
     expect(sourceLabel({ utmSource: null, utmMedium: null, utmCampaign: null, gclid: null, fbclid: null, referrer: "https://www.justdial.com/x" })).toBe("justdial.com");
     expect(sourceLabel({ utmSource: null, utmMedium: null, utmCampaign: null, gclid: null, fbclid: null, referrer: null })).toBe("Direct / search");
+  });
+
+  it("saves an ad-form lead once, even if the platform sends it twice", async () => {
+    const T = new Date(NOW.getTime() - 90 * 86_400_000);
+    const input = { kind: "form" as const, name: "Gita", phone: "+91 77777 00001", trigger: "meta_form" as const, externalId: "meta-123", email: "gita@example.com", utmSource: "facebook", utmCampaign: "puri" };
+    const a = await saveWebsiteLead(db, input, T);
+    expect(a.kind).toBe("new");
+    expect(a.lead).toMatchObject({ kind: "form", trigger: "meta_form", email: "gita@example.com" });
+    const b = await saveWebsiteLead(db, input, new Date(T.getTime() + 1000));
+    expect(b.kind).toBe("duplicate");
+    expect(b.lead.repeatCount).toBe(0);
+    expect(sourceLabel(a.lead)).toBe("Meta lead form · puri");
+  });
+
+  it("filters by where the lead came from", async () => {
+    const meta = await listWebsiteLeads(db, { source: "meta", range: "all" }, NOW);
+    expect(meta.rows.every((r) => r.trigger === "meta_form" || r.fbclid || ["facebook", "instagram"].includes(r.utmSource ?? ""))).toBe(true);
+    expect(meta.rows.some((r) => r.name === "Gita")).toBe(true);
+    const google = await listWebsiteLeads(db, { source: "google", range: "all" }, NOW);
+    expect(google.rows.some((r) => r.name === "Gita")).toBe(false);
+    const all = (await listWebsiteLeads(db, { range: "all" }, NOW)).total;
+    const other = (await listWebsiteLeads(db, { source: "other", range: "all" }, NOW)).total;
+    expect(meta.total + google.total + other).toBeGreaterThanOrEqual(all);
+  });
+
+  it("builds an unsaved lead with every field present", () => {
+    const l = unsavedLead({ kind: "form", name: "X", phoneE164: "+919000000000", email: "x@y.z" });
+    expect(l.id).toBe("unsaved");
+    expect(l.email).toBe("x@y.z");
+    expect(l.gclid).toBeNull();
+    expect(l.travelMonth).toBeNull();
   });
 });

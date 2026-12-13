@@ -8,18 +8,28 @@ import { clientAttributionSchema } from "@/lib/web/attribution";
 import { clientIp, rateLimit, sha256 } from "@/lib/web/ratelimit";
 
 /**
- * The pop-up shown before WhatsApp and Call buttons open: saves the name and number as a website lead
- * (shown on /dashboard) and alerts the team on Telegram. Never log names, numbers or bodies here.
+ * Saves a website lead (shown on /dashboard) and alerts the team on Telegram. Called by:
+ * - the pop-up before WhatsApp and Call buttons open (source whatsapp_popup / call_popup);
+ * - the trip form (source trip_form), opened by the 3-second pop-up, the "leaving" pop-up or the
+ *   "Plan my trip" section, with optional trip details.
+ * Never log names, numbers or bodies here.
  */
 
 const bodySchema = z.object({
-  source: z.enum(["whatsapp_popup", "call_popup"]),
+  source: z.enum(["whatsapp_popup", "call_popup", "trip_form"]),
+  trigger: z.enum(["tap", "timer", "exit", "rfi"]).optional(),
   name: z.string().trim().min(2).max(60),
   phone: z.string().trim().min(10).max(20),
   service: z.enum(["package", "cab"]).optional(),
   packageName: z.string().trim().max(200).optional(),
   packageSlug: z.string().trim().max(200).optional(),
   page: z.string().trim().max(300).optional(),
+  travelMonth: z.string().trim().max(40).optional(),
+  adults: z.number().int().min(0).max(99).optional(),
+  children: z.number().int().min(0).max(99).optional(),
+  fromCity: z.string().trim().max(80).optional(),
+  hotel: z.string().trim().max(40).optional(),
+  message: z.string().trim().max(1000).optional(),
   consent: z.literal(true),
   eventId: z.string().trim().max(100).optional(),
   attribution: clientAttributionSchema,
@@ -36,6 +46,8 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return fail(400, "Please check your name and mobile number.");
   const b = parsed.data;
   const a = b.attribution ?? {};
+  const trigger = b.trigger ?? (b.source === "trip_form" ? "rfi" : "tap");
+  const trip = { travelMonth: b.travelMonth, adults: b.adults, children: b.children, fromCity: b.fromCity, hotel: b.hotel, message: b.message };
 
   try {
     const result = await saveWebsiteLead(db, {
@@ -46,6 +58,8 @@ export async function POST(req: NextRequest) {
       packageName: b.packageName,
       packageSlug: b.packageSlug,
       page: b.page,
+      trigger,
+      ...trip,
       ...a,
       landingPage: a.landingPage ?? b.page,
       eventId: b.eventId,
@@ -90,6 +104,15 @@ export async function POST(req: NextRequest) {
           eventId: null,
           ipHash: null,
           userAgent: null,
+          trigger,
+          travelMonth: trip.travelMonth || null,
+          adults: trip.adults ?? null,
+          children: trip.children ?? null,
+          fromCity: trip.fromCity || null,
+          hotel: trip.hotel || null,
+          message: trip.message || null,
+          email: null,
+          externalId: null,
         }),
       );
       return NextResponse.json({ ok: true, ref: null });

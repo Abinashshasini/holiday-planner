@@ -8,6 +8,20 @@
       "when": 1797007753557,
       "tag": "0000_website_leads_and_clicks",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797136204378,
+      "tag": "0001_trip_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797143052214,
+      "tag": "0002_ad_form_leads",
+      "breakpoints": true
     }
   ]
-}
+}

@@ -9,11 +9,18 @@ This repo is the Holiday Planner website (https://www.holidayplanner.agency) plu
 
 1. Every WhatsApp / Call button on the public site opens a pop-up asking for name + mobile
    (`src/components/site/Tracking.tsx`). "Continue" saves a lead; "Skip" goes straight to WhatsApp / the dialer.
+   The trip form (`src/components/site/TripForm.tsx`) asks name + mobile (required) and optional trip details
+   (month, adults, children, from city, hotel, message), then opens WhatsApp with them written in. It opens from
+   the "Plan my trip" section (`PlanTrip.tsx`: after the 2nd homepage section, above the footer elsewhere), after
+   3 seconds for ad visitors, and on exit intent. Automatic opens: once per visit, never once we have their number.
 2. `POST /api/leads` → `website_leads` table (`src/lib/website-leads.ts`) → Telegram message to the team group
-   (`src/lib/website-leads-alert.ts`, `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`). Same number within 24 h = repeat, not a new row.
+   (`src/lib/website-leads-alert.ts`, `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`). One row per number: a repeat updates it (trip details are kept if the new enquiry has none).
+   Lead forms INSIDE ads (no website visit): `POST /api/leads/google` (Google Ads lead form webhook,
+   `GOOGLE_LEAD_FORM_KEY`) and `POST /api/leads/meta` (Meta Lead Ads via Make.com, `META_LEADS_SECRET`),
+   parsed in `src/lib/ad-form-leads.ts`; saved as kind "form", trigger "google_form"/"meta_form", de-duplicated by `external_id`.
 3. `POST /api/click` → `site_clicks` table (`src/lib/clicks.ts`): every tap and its outcome (lead / skipped / closed).
 4. `/dashboard` (Leads) and `/dashboard/clicks` show them. Login at `/dashboard/admin`.
-5. GTM + Meta Pixel load only when `NEXT_PUBLIC_GTM_ID` / `NEXT_PUBLIC_META_PIXEL_ID` are set (`src/components/site/Analytics.tsx`).
+5. GA4 and the Meta Pixel load only when `NEXT_PUBLIC_GA_ID` / `NEXT_PUBLIC_META_PIXEL_ID` are set (`src/components/site/Analytics.tsx`). No Google Tag Manager.
 
 ## Dashboard login
 

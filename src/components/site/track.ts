@@ -1,6 +1,6 @@
 /**
  * Browser-side tracking helpers: where the visitor came from (first and last ad click),
- * and analytics events for Google Tag Manager and the Meta Pixel. Safe to call when
+ * and analytics events for Google Analytics 4 and the Meta Pixel. Safe to call when
  * neither tag is installed, when storage is blocked, or during server rendering.
  */
 
@@ -24,6 +24,17 @@ function read(): { first?: Touch; last?: Touch } {
   }
 }
 
+const AD_VISIT_KEY = "hp_ad_visit";
+
+/** True when this browsing session started from (or included) an ad or campaign link. */
+export function isAdVisit(): boolean {
+  try {
+    return sessionStorage.getItem(AD_VISIT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** Called once per page view: remembers the first and the latest ad click / campaign link. */
 export function captureAttribution() {
   if (typeof window === "undefined") return;
@@ -34,6 +45,11 @@ export function captureAttribution() {
     if (v) touch[field] = v.slice(0, 300);
   }
   const ref = document.referrer && !document.referrer.startsWith(window.location.origin) ? document.referrer.slice(0, 500) : "";
+  if (Object.keys(touch).length) {
+    try {
+      sessionStorage.setItem(AD_VISIT_KEY, "1"); // this visit came from an ad or campaign link
+    } catch {}
+  }
   const saved = read();
   if (!Object.keys(touch).length && saved.first) return; // a normal page view on a returning visit
   const now: Touch = { ...touch, landingPage: url.pathname + url.search, ...(ref ? { referrer: ref } : {}), at: new Date().toISOString() };
@@ -75,14 +91,15 @@ export function campaignSummary(): Record<string, string> {
   return out;
 }
 
-type W = Window & { dataLayer?: unknown[]; fbq?: (...args: unknown[]) => void };
+type W = Window & { gtag?: (...args: unknown[]) => void; fbq?: (...args: unknown[]) => void };
 
-/** Sends an event to GTM (dataLayer) and the Meta Pixel, if they are installed. */
-export function trackEvent(gtmEvent: string, pixelEvent: string | null, params: Record<string, unknown> = {}, eventId?: string) {
+/** Sends an event to GA4 and the Meta Pixel, if they are installed. */
+export function trackEvent(gaEvent: string, pixelEvent: string | null, params: Record<string, unknown> = {}, eventId?: string) {
   if (typeof window === "undefined") return;
   const w = window as W;
   try {
-    (w.dataLayer ??= []).push({ event: gtmEvent, ...params, ...(eventId ? { event_id: eventId } : {}) });
+    const data = { ...params, ...(eventId ? { event_id: eventId } : {}) };
+    w.gtag?.("event", gaEvent, data);
     if (pixelEvent && w.fbq) w.fbq("track", pixelEvent, params, eventId ? { eventID: eventId } : undefined);
   } catch {}
 }

@@ -6,8 +6,9 @@ import { sql } from "drizzle-orm";
 import { check, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /**
- * A visitor who left their name and number in the pop-up before tapping WhatsApp or Call.
- * Shown on /dashboard. Same number tapping again within a day bumps `repeat_count` instead of a new row.
+ * A visitor who left their name and number: in the pop-up before tapping WhatsApp or Call, or in the
+ * trip form (3-second pop-up for ad visitors, the "leaving" pop-up, or the "Plan my trip" section).
+ * One row per mobile number: tapping again updates the row and bumps `repeat_count`. Shown on /dashboard.
  */
 export const websiteLeads = pgTable(
   "website_leads",
@@ -16,7 +17,7 @@ export const websiteLeads = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastTapAt: timestamp("last_tap_at", { withTimezone: true }).notNull().defaultNow(),
     repeatCount: integer("repeat_count").notNull().default(0),
-    kind: text("kind").notNull(), // "whatsapp" | "call"
+    kind: text("kind").notNull(), // "whatsapp" | "call" | "form" (a form inside a Google or Meta ad)
     name: text("name").notNull(),
     phoneE164: text("phone_e164").notNull(),
     service: text("service"), // "package" | "cab"
@@ -38,11 +39,26 @@ export const websiteLeads = pgTable(
     eventId: text("event_id"),
     ipHash: text("ip_hash"),
     userAgent: text("user_agent"),
+    // How they reached us: "tap" (WhatsApp/Call button), "timer" (3-second pop-up), "exit" (leaving pop-up),
+    // "rfi" (Plan my trip section), "google_form" / "meta_form" (lead form inside a Google or Meta ad).
+    trigger: text("trigger"),
+    email: text("email"),
+    // The ad platform's own lead id (Google lead_id, Meta leadgen id), so a resent lead isn't counted twice.
+    externalId: text("external_id"),
+    // Optional trip details from the trip form. Kept from earlier visits when a later tap doesn't include them.
+    travelMonth: text("travel_month"),
+    adults: integer("adults"),
+    children: integer("children"),
+    fromCity: text("from_city"),
+    hotel: text("hotel"),
+    message: text("message"),
   },
   (t) => [
     index("website_leads_created_idx").on(t.createdAt),
     index("website_leads_phone_idx").on(t.phoneE164, t.lastTapAt),
-    check("website_leads_kind_check", sql`${t.kind} in ('whatsapp', 'call')`),
+    index("website_leads_external_idx").on(t.externalId),
+    check("website_leads_kind_check", sql`${t.kind} in ('whatsapp', 'call', 'form')`),
+    check("website_leads_trigger_check", sql`${t.trigger} is null or ${t.trigger} in ('tap', 'timer', 'exit', 'rfi', 'google_form', 'meta_form')`),
   ],
 ).enableRLS();
 

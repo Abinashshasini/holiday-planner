@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ConditionalShell from "@/components/ConditionalShell";
 import Analytics from "@/components/site/Analytics";
-import Tracking from "@/components/site/Tracking";
+import PlanTripBand from "@/components/site/PlanTripBand";
+import TripFormLoader from "@/components/site/TripFormLoader";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import MobileActionBar from "@/components/site/MobileActionBar";
@@ -126,10 +127,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           header={<SiteHeader />}
           footer={<SiteFooter />}
           actionBar={<MobileActionBar />}
+          planTrip={<PlanTripBand />}
           extras={
             <>
               <Analytics />
-              <Tracking />
+              <TripFormLoader />
             </>
           }
         >

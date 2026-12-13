@@ -4,12 +4,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   attributionForLead,
-  beacon,
-  campaignSummary,
   captureAttribution,
+  isAdVisit,
   newEventId,
   trackEvent,
 } from "./track";
+import { checkContact, logClick as logTap, postLead, saveContact, savedContact } from "./lead-client";
+import { openTripForm } from "./TripForm";
+import { TrustRow, type Rating } from "./trust";
 
 /**
  * One small client component on every public page:
@@ -20,7 +22,6 @@ import {
  * The page's links stay plain <a href> links, so everything still works without JavaScript.
  */
 
-const CONTACT_KEY = "hp_contact";
 type Pending = {
   kind: "whatsapp" | "call";
   href: string;
@@ -41,46 +42,8 @@ function withRef(href: string, ref: string | null): string {
   }
 }
 
-function savedContact(): { name: string; phone: string } | null {
-  try {
-    const c = JSON.parse(localStorage.getItem(CONTACT_KEY) ?? "null");
-    return c && typeof c.name === "string" && typeof c.phone === "string"
-      ? c
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-async function postLead(
-  body: Record<string, unknown>,
-  timeoutMs: number,
-): Promise<string | null> {
-  try {
-    const res = await fetch("/api/leads", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      keepalive: true,
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { ref?: string | null };
-    return json.ref ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/** Counts the tap and what happened: left their number, skipped, or closed the pop-up. */
 function logClick(info: Pending, outcome: "lead" | "skipped" | "closed") {
-  beacon("/api/click", {
-    type: info.kind,
-    outcome,
-    page: window.location.pathname,
-    packageSlug: info.packageSlug,
-    ...campaignSummary(),
-  });
+  logTap(info.kind, outcome, info.packageSlug);
 }
 
 /** Opens WhatsApp (with the ref code in the message) or the dialer. */
@@ -100,6 +63,7 @@ async function sendLead(
   const ref = await postLead(
     {
       source: info.kind === "call" ? "call_popup" : "whatsapp_popup",
+      trigger: "tap",
       name,
       phone,
       service: info.service,
@@ -122,7 +86,7 @@ async function sendLead(
   return ref;
 }
 
-export default function Tracking() {
+export default function Tracking({ rating }: { rating?: Rating }) {
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const resolved = useRef(false); // the visitor chose "Continue" or "Skip" (so closing isn't counted as "closed")
@@ -193,6 +157,12 @@ export default function Tracking() {
         void sendLead(info, known.name, known.phone, 2500).then((ref) => go(info, ref));
         return;
       }
+      // The full trip form instead of the short pop-up: on package pages for everyone, elsewhere for
+      // visitors from an ad or campaign link. It then opens WhatsApp or the dialer just the same.
+      if (isAdVisit() || /^\/packages\/[^/]+/.test(window.location.pathname)) {
+        openTripForm({ packageName: info.packageName, packageSlug: info.packageSlug, service: info.service, via: { kind, href } });
+        return;
+      }
       setSaved(null);
       setOpens((n) => n + 1); // fresh form each time, so the saved details show
       resolved.current = false;
@@ -208,26 +178,14 @@ export default function Tracking() {
     e.preventDefault();
     if (!pending) return;
     const form = new FormData(e.currentTarget);
-    const name = String(form.get("name") ?? "").trim();
-    const digits = String(form.get("phone") ?? "")
-      .replace(/\D/g, "")
-      .replace(/^(91|0)(?=\d{10}$)/, "");
-    const errs: typeof error = {};
-    if (name.length < 2) errs.name = "Please write your name.";
-    if (!/^[6-9]\d{9}$/.test(digits))
-      errs.phone = "Please write a 10-digit mobile number.";
+    const { name, phone: digits, errors: errs } = checkContact(String(form.get("name") ?? ""), String(form.get("phone") ?? ""));
     setError(errs);
     if (errs.name || errs.phone) return;
 
     resolved.current = true;
     logClick(pending, "lead");
     setBusy(true);
-    try {
-      localStorage.setItem(
-        CONTACT_KEY,
-        JSON.stringify({ name, phone: digits }),
-      );
-    } catch {}
+    saveContact(name, digits);
     const ref = await sendLead(pending, name, digits, 4000);
     go(pending, ref);
     setBusy(false);
@@ -250,7 +208,7 @@ export default function Tracking() {
 
   const isCall = pending?.kind === "call";
   const field =
-    "min-h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-base text-ink placeholder:text-[#8A847A] aria-[invalid=true]:border-[#B42318]";
+    "min-h-12 w-full rounded-xl border border-field bg-white outline-none focus:border-ink focus:ring-2 focus:ring-ink/15 px-4 text-base text-ink placeholder:text-[#8A847A] aria-[invalid=true]:border-[#B42318]";
 
   return (
     <dialog
@@ -286,6 +244,7 @@ export default function Tracking() {
             ? "Leave your number so we can call you back if the line is busy or you get cut off. It takes 5 seconds."
             : "Leave your number so we can call you back if the chat doesn’t connect. It takes 5 seconds."}
         </p>
+        <TrustRow rating={rating} className="-mt-1" />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="wa-name" className="font-medium">
             Your name

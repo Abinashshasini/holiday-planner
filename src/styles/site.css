@@ -10,6 +10,7 @@
   --color-paper: #efe9df; /* soft panels */
   --color-line: #e4ded4; /* borders */
   --color-line-strong: #d9d2c6;
+  --color-field: #8f887c; /* form field borders: 3.5:1 on white */
   --color-body: #4f4b44; /* paragraph text: 8.3:1 on cream */
   --color-soft: #5f5b53; /* secondary text: 6.2:1 on cream */
   --color-saffron: #c8641e; /* accent marks (non-text or large text) */
@@ -146,4 +147,38 @@
   .hp-road-dash { animation: hp-road 1.2s linear infinite; }
   @keyframes hp-road { to { stroke-dashoffset: -28; } }
   .hp-road-car { display: inline; }
+}
+
+/* Pop-ups (trip form, WhatsApp/Call, reviews): still scroll on short screens, but without a visible scrollbar. */
+dialog {
+  scrollbar-width: none;
+  overflow-x: hidden;
+}
+dialog::-webkit-scrollbar {
+  display: none;
+}
+/* While a pop-up is open, the page behind it doesn't scroll (and shows no scrollbar). */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+html:has(dialog[open]) body {
+  overflow: hidden;
+}
+dialog {
+  overscroll-behavior: contain;
+}
+
+/* Dark shade over hero photos so the white text is always readable.
+   Phones: text spans the width, so an even dark wash, darker at the top (menu) and bottom.
+   Wider screens: text sits on the left, so dark on the left fading out to show the photo on the right. */
+.hp-hero-shade {
+  background:
+    linear-gradient(180deg, rgb(20 18 15 / 0.6) 0%, rgb(20 18 15 / 0.45) 35%, rgb(20 18 15 / 0.55) 65%, rgb(20 18 15 / 0.88) 100%);
+}
+@media (min-width: 768px) {
+  .hp-hero-shade {
+    background:
+      linear-gradient(90deg, rgb(20 18 15 / 0.78) 0%, rgb(20 18 15 / 0.55) 42%, rgb(20 18 15 / 0.12) 75%, rgb(20 18 15 / 0) 100%),
+      linear-gradient(180deg, rgb(20 18 15 / 0.5) 0%, rgb(20 18 15 / 0) 30%, rgb(20 18 15 / 0) 60%, rgb(20 18 15 / 0.7) 100%);
+  }
 }

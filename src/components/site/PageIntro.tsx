@@ -99,7 +99,7 @@ export default function PageIntro({
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <section aria-labelledby="page-title" className="hp-photo-top relative isolate overflow-hidden bg-[#2A2722] text-white">
         <Image src={image} alt="" fill preload fetchPriority="high" sizes="100vw" className="hp-kenburns -z-20 object-cover" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(20_18_15/0.55)_0%,rgb(20_18_15/0.2)_38%,rgb(20_18_15/0.85)_100%)]" />
+        <div aria-hidden="true" className="hp-hero-shade absolute inset-0 -z-10" />
         <div className="mx-auto flex min-h-[560px] max-w-[1200px] flex-col justify-between gap-10 px-5 pt-[116px] pb-[88px] md:min-h-[640px] md:px-6 md:pt-[104px] md:pb-[128px]">
           <Breadcrumb crumbs={crumbs} onPhoto />
           <header className="flex max-w-[50rem] flex-col gap-4">

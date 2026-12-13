@@ -12,12 +12,15 @@ export default function ConditionalShell({
   header,
   footer,
   actionBar,
+  planTrip,
   extras,
 }: {
   children: React.ReactNode;
   header: React.ReactNode;
   footer: React.ReactNode;
   actionBar: React.ReactNode;
+  /** The "Plan my trip" section: above the footer on every page except the homepage, which places its own. */
+  planTrip?: React.ReactNode;
   /** Analytics tags and the lead/click tracker: public pages only. */
   extras?: React.ReactNode;
 }) {
@@ -30,6 +33,7 @@ export default function ConditionalShell({
       {header}
       <main id="main" className="flex-1" tabIndex={-1}>
         {children}
+        {pathname === "/" ? null : planTrip}
       </main>
       {footer}
       {actionBar}

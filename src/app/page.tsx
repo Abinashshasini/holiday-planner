@@ -4,6 +4,7 @@ import { SITE_URL } from "@/components/site/data";
 import { getHomeReviews } from "@/sanity/reviews";
 import { getSiteContent } from "@/sanity/siteContent";
 import WhatToExpect from "@/components/home/WhatToExpect";
+import PlanTripBand from "@/components/site/PlanTripBand";
 import { CarRates, ContactBand, FaqSection, Hero, HowItWorks, PackagesSection, PlacesMarquee, Reviews, TempleStrip } from "@/components/home/HomeSections";
 
 // Rebuilt at most every hour; a Sanity publish refreshes it at once through /api/revalidate.
@@ -49,6 +50,7 @@ export default async function Home() {
       {packages.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(packagesJsonLd) }} /> : null}
       <Hero rating={content.rating} />
       <TempleStrip />
+      <PlanTripBand />
       <PlacesMarquee />
       <HowItWorks />
       <WhatToExpect />

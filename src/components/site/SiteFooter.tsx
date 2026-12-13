@@ -17,7 +17,7 @@ export default function SiteFooter() {
   const year = new Date().getFullYear();
   return (
     <footer className="bg-ink text-[#CFC8BC]">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.1fr)] md:px-6">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,1.3fr)] md:px-6">
         <div className="flex flex-col gap-4">
           <Link href="/" className="self-start" aria-label={`${SITE_NAME} home`}>
             <Image src="/logo-light.svg" alt="" width={1140} height={362} unoptimized className="h-16 w-auto" />

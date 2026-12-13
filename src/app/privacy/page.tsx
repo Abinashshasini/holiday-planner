@@ -83,7 +83,7 @@ export default function PrivacyPage() {
               that we use only to stop spam. We do not store your IP address itself.
             </li>
             <li>
-              <strong>Trip details you share with us</strong> on WhatsApp or by phone: dates, number of travellers, pickup
+              <strong>Trip details you share with us</strong> in our trip form, on WhatsApp or by phone: dates, number of travellers, where you travel from, hotel choice, pickup
               places, ID for hotel check-in where a hotel requires it, and anything else needed to plan your trip.
             </li>
             <li>
@@ -132,7 +132,7 @@ export default function PrivacyPage() {
               <strong>Vercel</strong> hosts the website, and <strong>Upstash</strong> helps block spam.
             </li>
             <li>
-              <strong>Google</strong> (Tag Manager and Analytics) and <strong>Meta</strong> (Facebook Pixel) may be used to
+              <strong>Google Analytics</strong> and <strong>Meta</strong> (Facebook Pixel) may be used to
               measure visits and ad results. They set their own cookies. You can block them with your browser&apos;s
               privacy settings or an ad blocker; the site still works.
             </li>

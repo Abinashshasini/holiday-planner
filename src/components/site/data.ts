@@ -26,8 +26,8 @@ export function whatsappLink(message?: string): string {
 export const telLink = `tel:${PHONE_E164}`;
 
 /** UPI for the 10% advance. If either changes, regenerate QR_PATH in UpiPay.tsx. */
-export const UPI_ID = "abinash.shasini@ybl";
-export const UPI_NAME = "Abinash Shasini";
+export const UPI_ID = "pos.11405278@indus";
+export const UPI_NAME = "Holiday Planner Tours And Travels";
 export const upiLink = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&cu=INR`;
 
 export type CarRate = {

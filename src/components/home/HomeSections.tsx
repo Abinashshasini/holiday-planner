@@ -29,7 +29,7 @@ export function Hero({ rating }: { rating: GoogleRating }) {
   return (
     <section aria-labelledby="hero-title" className="relative isolate flex min-h-[680px] flex-col justify-end overflow-hidden bg-[#2A2722] text-white md:min-h-[760px]">
       <Image src={HERO_IMAGE} alt="" fill preload fetchPriority="high" sizes="100vw" className="-z-20 object-cover" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(20_18_15/0.6)_0%,rgb(20_18_15/0.15)_35%,rgb(20_18_15/0.8)_100%)]" />
+      <div aria-hidden="true" className="hp-hero-shade absolute inset-0 -z-10" />
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-5 pt-36 pb-36 md:gap-6 md:px-6 md:pb-44">
         <p className="hp-glass inline-flex items-center gap-2.5 self-start rounded-full px-3.5 py-2 text-sm font-medium">
           <span className="hp-pulse size-2 rounded-full bg-[#4ADE80]" aria-hidden="true" />
