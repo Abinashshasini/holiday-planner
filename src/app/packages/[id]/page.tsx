@@ -5,9 +5,11 @@ import type { Metadata } from "next";
 import { getAllPackages, getPackageBySlug, type SanityPackage } from "@/sanity/queries";
 import { getPackageReviews } from "@/sanity/reviews";
 import ReviewCards from "@/components/reviews/ReviewCards";
-import PackageCard, { packagePrice } from "@/components/site/PackageCard";
+import PackageCard, { packagePrice, priceUnit } from "@/components/site/PackageCard";
 import { HOURS, PHONE_DISPLAY, SITE_NAME, SITE_URL, telLink, whatsappLink } from "@/components/site/data";
 import { ChatIcon, PhoneIcon } from "@/components/site/icons";
+import { RiseLine } from "@/components/motion";
+import { ParallaxImage } from "@/components/motion/Cinematic";
 
 // Pages are built ahead of time for every package and refreshed when Sanity publishes.
 export const revalidate = 3600;
@@ -27,7 +29,7 @@ function shareImage(url?: string) {
 /** Meta description, at most ~155 characters, never cut mid-word. */
 function describe(pkg: SanityPackage): string {
   const price = packagePrice(pkg);
-  const tail = ` ${pkg.duration}${price ? `, from ${price} per person` : ""}.`;
+  const tail = ` ${pkg.duration}${price ? `, from ${price} ${priceUnit(pkg)}` : ""}.`;
   let lead = pkg.overview?.split(/(?<=\.)\s/)[0] ?? `${pkg.duration} tour of ${pkg.location}.`;
   const room = 155 - tail.length;
   if (lead.length > room) lead = lead.slice(0, room - 1).replace(/[\s,;:]+\S*$/, "") + "…";
@@ -138,17 +140,21 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
             {pkg.duration}
             {pkg.location ? ` · ${pkg.location}` : ""}
           </p>
-          <h1 className="font-serif text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.02em]">{pkg.title}</h1>
+          <h1 className="font-serif text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.02em]">
+            <RiseLine delay={0.05}>{pkg.title}</RiseLine>
+          </h1>
           {price ? (
             <p className="text-lg lg:hidden">
-              From <strong className="text-2xl">{price}</strong> per person
+              From <strong className="text-2xl">{price}</strong> {priceUnit(pkg)}
             </p>
           ) : null}
         </header>
 
         {photo ? (
           <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-paper md:aspect-[21/9]">
-            <Image src={photo} alt={pkg.title} fill preload fetchPriority="high" sizes="(min-width: 1200px) 1152px, 100vw" className="object-cover" />
+            <ParallaxImage>
+              <Image src={photo} alt={pkg.title} fill preload fetchPriority="high" sizes="(min-width: 1200px) 1152px, 100vw" className="object-cover" />
+            </ParallaxImage>
           </div>
         ) : null}
 
@@ -219,7 +225,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
               <div>
                 <p className="text-[15px] text-soft">From</p>
                 <p>
-                  <strong className="font-serif text-[40px] font-semibold">{price}</strong> <span className="text-soft">per person</span>
+                  <strong className="font-serif text-[40px] font-semibold">{price}</strong> <span className="text-soft">{priceUnit(pkg)}</span>
                 </p>
                 <p className="text-sm text-soft">Two people sharing a room. Children: ask us.</p>
               </div>

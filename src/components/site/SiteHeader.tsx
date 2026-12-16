@@ -21,20 +21,21 @@ export default function SiteHeader() {
       </a>
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3 md:px-6 md:py-4">
         <Link href="/" className="flex shrink-0 items-center" aria-label={`${SITE_NAME} home`}>
-          {/* Colour logo on the cream header; the light one when the header sits over a photo (site.css). */}
-          <Image src="/logo.svg" alt="" width={1140} height={362} priority unoptimized className="logo-on-cream h-11 w-auto md:h-14" />
-          <Image src="/logo-light.svg" alt="" width={1140} height={362} priority unoptimized className="logo-on-photo hidden h-11 w-auto md:h-14" />
+          {/* Colour logo on the cream header; the light one when the header sits over a photo (site.css).
+              Not "priority": lazy images that are hidden are never downloaded, so only the visible logo loads. */}
+          <Image src="/logo.svg" alt="" width={1140} height={362} unoptimized className="logo-on-cream h-11 w-auto md:h-14" />
+          <Image src="/logo-light.svg" alt="" width={1140} height={362} unoptimized className="logo-on-photo hidden h-11 w-auto md:h-14" />
         </Link>
-        <nav aria-label="Main" className="order-last -mx-1 flex w-full gap-6 overflow-x-auto px-1 pb-1 text-[15px] font-medium md:order-none md:w-auto md:flex-1 md:pb-0">
+        <nav aria-label="Main" className="order-last -mx-1 flex w-full gap-6 overflow-x-auto px-1 pb-1 text-[15px] font-medium md:order-none md:w-auto md:min-w-0 md:flex-1 md:gap-7 md:pb-0">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="whitespace-nowrap py-2 hover:underline hover:underline-offset-4">
+            <Link key={n.href} href={n.href} className="hp-underline whitespace-nowrap py-2">
               {n.label}
             </Link>
           ))}
         </nav>
         {/* On phones the Call / WhatsApp bar at the bottom of the screen does this job. */}
         <div className="ml-auto hidden items-center gap-4 md:flex">
-          <a href={telLink} className="hidden text-[15px] font-semibold md:inline">
+          <a href={telLink} className="hidden text-[15px] font-semibold xl:inline">
             {PHONE_DISPLAY}
           </a>
           <a

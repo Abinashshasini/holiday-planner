@@ -73,6 +73,22 @@ export default defineType({
           }),
     }),
     defineField({
+      name: "priceUnit",
+      title: "Price is",
+      type: "string",
+      description: "What the price above covers. Shown next to the price, e.g. \"₹1,999 per car\".",
+      options: {
+        list: [
+          { title: "Per person", value: "per person" },
+          { title: "Per car", value: "per car" },
+          { title: "Per group", value: "per group" },
+        ],
+        layout: "radio",
+        direction: "horizontal",
+      },
+      initialValue: "per person",
+    }),
+    defineField({
       name: "isOnSale",
       title: "On Sale",
       type: "boolean",

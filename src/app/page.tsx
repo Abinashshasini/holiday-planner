@@ -5,7 +5,7 @@ import { getHomeReviews } from "@/sanity/reviews";
 import { getSiteContent } from "@/sanity/siteContent";
 import WhatToExpect from "@/components/home/WhatToExpect";
 import PlanTripBand from "@/components/site/PlanTripBand";
-import { CarRates, ContactBand, FaqSection, Hero, HowItWorks, PackagesSection, PlacesMarquee, Reviews, TempleStrip } from "@/components/home/HomeSections";
+import { CarRates, ContactBand, FaqSection, Hero, PackagesSection, PlacesMarquee, Reviews, Statement } from "@/components/home/HomeSections";
 
 // Rebuilt at most every hour; a Sanity publish refreshes it at once through /api/revalidate.
 export const revalidate = 3600;
@@ -48,13 +48,17 @@ export default async function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       {packages.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(packagesJsonLd) }} /> : null}
-      <Hero rating={content.rating} />
-      <TempleStrip />
-      <PlanTripBand />
+      {/* The hero stays put (computers) while the next section slides over it like a curtain. */}
+      <div className="relative">
+        <Hero rating={content.rating} />
+        <div className="relative z-10">
+          <Statement />
+        </div>
+      </div>
       <PlacesMarquee />
-      <HowItWorks />
-      <WhatToExpect />
       <PackagesSection packages={packages} />
+      <PlanTripBand next="wash" />
+      <WhatToExpect />
       <CarRates rates={content.carRates} />
       <Reviews reviews={reviews} rating={content.rating} />
       <FaqSection faqs={content.faqs} />

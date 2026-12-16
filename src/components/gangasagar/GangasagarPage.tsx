@@ -146,6 +146,7 @@ export default async function GangasagarPage({ lang }: { lang: Lang }) {
     <div lang={lang === "bn" ? "bn" : undefined}>
       <JsonLd data={faqJsonLd} />
       <PageIntro
+        marquee={["Gangasagar", "Kapil Muni", "Makar Sankranti", "Mela 2027"]}
         crumbs={[{ name: c.crumb, href: PATHS[lang] }]}
         eyebrow={c.eyebrow}
         title={c.title}

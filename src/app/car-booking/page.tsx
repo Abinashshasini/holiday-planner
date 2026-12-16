@@ -75,6 +75,7 @@ export default async function CarBookingPage() {
       <JsonLd data={serviceJsonLd} />
       <PageIntro
         next="white"
+        marquee={["Swift Dzire", "Innova Crysta", "Tempo Traveller", "Honda City", "Airport pickup"]}
         crumbs={[{ name: "Car rental", href: "/car-booking" }]}
         eyebrow="Car with driver · Bhubaneswar, Puri and all of Odisha"
         title="Car rental with driver"

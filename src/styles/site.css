@@ -18,7 +18,8 @@
   --color-saffron-light: #f2b872; /* accent on dark photos */
   --color-saffron-wash: #fbebd9;
 
-  --font-serif: var(--font-display), Georgia, "Times New Roman", serif;
+  /* "serif" is the display/heading role; it is now the same grotesk, set bold (see the end of this file). */
+  --font-serif: var(--font-main), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: var(--font-main), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -53,9 +54,6 @@
   100% { box-shadow: 0 0 0 10px rgb(74 222 128 / 0); }
 }
 
-.hp-marquee { display: flex; width: max-content; animation: hp-marquee 45s linear infinite; }
-@keyframes hp-marquee { to { transform: translateX(-50%); } }
-.hp-outline { color: transparent; -webkit-text-stroke: 1.5px var(--color-ink); }
 
 .hp-glass {
   background: rgb(255 255 255 / 0.12);
@@ -102,7 +100,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-words::before, .hp-pulse, .hp-marquee { animation: none; }
+  .hp-words::before, .hp-pulse { animation: none; }
   .hp-lift, .hp-zoom img { transition: none; }
 }
 
@@ -125,7 +123,7 @@
 .hp-prose { color: var(--color-body); font-size: 1.0625rem; line-height: 1.75; }
 .hp-prose > * + * { margin-top: 1.1em; }
 .hp-prose section > * + * { margin-top: 0.8em; }
-.hp-prose h2 { margin-top: 2.2em; font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.2; font-weight: 500; color: var(--color-ink); }
+.hp-prose h2 { margin-top: 2.2em; font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--color-ink); }
 .hp-prose h3 { margin-top: 1.8em; font-size: 1.2rem; font-weight: 600; color: var(--color-ink); }
 .hp-prose h2 + *, .hp-prose h3 + * { margin-top: 0.6em; }
 .hp-prose strong { color: var(--color-ink); font-weight: 600; }
@@ -142,11 +140,9 @@
 .hp-prose img { border-radius: 16px; }
 
 /* "What to expect" road on the homepage: the centre line moves and a small car drives along it. */
-.hp-road-car { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .hp-road-dash { animation: hp-road 1.2s linear infinite; }
   @keyframes hp-road { to { stroke-dashoffset: -28; } }
-  .hp-road-car { display: inline; }
 }
 
 /* Pop-ups (trip form, WhatsApp/Call, reviews): still scroll on short screens, but without a visible scrollbar. */
@@ -182,3 +178,57 @@ dialog {
       linear-gradient(180deg, rgb(20 18 15 / 0.5) 0%, rgb(20 18 15 / 0) 30%, rgb(20 18 15 / 0) 60%, rgb(20 18 15 / 0.7) 100%);
   }
 }
+
+/* ── Motion (no animation library) ───────────────────────────────────────────
+   Scroll reveal: [data-reveal] fades and rises in as it enters the screen (Reveal.tsx flips .is-in).
+   Hidden only once the script is running (html[data-reveal-ready]), so content shows without JS. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-reveal-ready] [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(22px); }
+  /* Headings rise from behind a mask, like a line of type being set. */
+  html[data-reveal-ready] [data-reveal="heading"]:not(.is-in) { opacity: 1; transform: translateY(0.6em); clip-path: inset(-0.2em -0.2em 100% -0.2em); }
+  html[data-reveal-ready] [data-reveal="img"]:not(.is-in) { opacity: 1; transform: scale(1.1); clip-path: inset(14% 0 0 0); }
+  [data-reveal="img"] { transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1), clip-path 1.1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  [data-reveal="heading"] {
+    clip-path: inset(-0.2em -0.2em -0.3em -0.2em);
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), clip-path 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-reveal] {
+    transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  /* Arrows that nudge forward when their card or link is hovered. */
+  .hp-nudge { display: inline-block; transition: transform 0.25s ease; }
+  .group:hover .hp-nudge, a:hover > .hp-nudge { transform: translateX(4px); }
+}
+/* Navigation links: an underline that draws in from the left. */
+.hp-underline {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1.5px no-repeat;
+  transition: background-size 0.3s ease;
+}
+.hp-underline:hover, .hp-underline:focus-visible { background-size: 100% 1.5px; }
+@media (prefers-reduced-motion: reduce) {
+  .hp-underline { transition: none; }
+}
+
+/* Display headings: Overused Grotesk, bold and tight. Big numbers in the same face. */
+.site .font-serif { font-weight: 700; letter-spacing: -0.025em; }
+.site h1.font-serif { font-weight: 800; letter-spacing: -0.035em; }
+
+/* Smooth scrolling (Lenis, SmoothScroll.tsx). */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent], .lenis dialog { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* Phones: package cards pin and pile on top of each other as you scroll. */
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  .hp-stack { position: sticky; top: calc(1rem + var(--i, 0) * 14px); }
+  .hp-stack article { box-shadow: 0 -10px 30px rgb(27 26 23 / 0.1); }
+}
+
+/* FAQ accordion: answers slide open smoothly where the browser supports it (others just open). */
+.hp-acc { interpolate-size: allow-keywords; }
+.hp-acc::details-content { height: 0; overflow: clip; transition: height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), content-visibility 0.35s allow-discrete; }
+.hp-acc[open]::details-content { height: auto; }
+@media (prefers-reduced-motion: reduce) { .hp-acc::details-content { transition: none; } }

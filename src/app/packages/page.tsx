@@ -38,11 +38,12 @@ export default async function PackagesPage() {
       <JsonLd data={listJsonLd} />
       <PageIntro
         next="cream"
+        marquee={["Puri", "Konark", "Gangasagar", "Chilika", "Bhubaneswar", "Daringbadi"]}
         crumbs={[{ name: "Tour packages", href: "/packages" }]}
         eyebrow={packages.length ? `${packages.length} packages · every plan can be changed` : "Every plan can be changed"}
         title="Tour packages"
         image={PAGE_IMAGES.tours}
-        lead={<p>Price per person, two people sharing a room. Hotel, car with driver and darshan help are included; each package lists exactly what is and isn&rsquo;t.</p>}
+        lead={<p>Prices are per person with two sharing a room, unless a package says per car. Hotel, car with driver and darshan help are included; each package lists exactly what is and isn&rsquo;t.</p>}
       />
 
       <Band tone="cream" next="ink" shape="hills" aria-label="All packages">

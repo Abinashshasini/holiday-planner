@@ -29,6 +29,7 @@ export default function DestinationsPage() {
       <JsonLd data={listJsonLd} />
       <PageIntro
         next="cream"
+        marquee={["Puri", "Konark", "Chilika", "Bhubaneswar", "Daringbadi", "Bhitarkanika"]}
         crumbs={[{ name: "Destinations", href: "/destinations" }]}
         eyebrow={`${popularCitiesData.length} places · local guides`}
         title="Places to visit in Odisha"

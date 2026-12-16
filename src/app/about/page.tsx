@@ -84,6 +84,7 @@ export default async function AboutPage() {
       <JsonLd data={aboutJsonLd} />
       <PageIntro
         next="white"
+        marquee={["Bhubaneswar", "Since 2023", "One call", "One clear price", "Odisha"]}
         crumbs={[{ name: "About us", href: "/about" }]}
         eyebrow="Bhubaneswar · since 2023"
         title="We plan Odisha trips the way we'd plan them for our own family."
@@ -97,7 +98,7 @@ export default async function AboutPage() {
           <dl className="grid max-w-[36rem] grid-cols-3 gap-3">
             {[
               ["Since", "2023"],
-              ["Travellers", "500+"],
+              ["Google reviews", String(rating.count ?? "")],
               ["On Google", `★ ${rating.value.toFixed(1)}`],
             ].map(([k, v]) => (
               <div key={k} className="hp-glass flex flex-col-reverse gap-1 rounded-2xl px-4 py-3">
@@ -170,7 +171,7 @@ export default async function AboutPage() {
               {
                 year: "Today",
                 title: `${rating.value.toFixed(1)} on Google${rating.count ? ` from ${rating.count} reviews` : ""}`,
-                text: "500+ travellers so far, and still the same small team.",
+                text: "Still the same small team, planning every trip ourselves.",
               },
             ].map((m) => (
               <li key={m.year} className="relative flex flex-col gap-2 border-l-2 border-[#5a554c] pl-6 md:border-l-0 md:pt-8 md:pl-0">

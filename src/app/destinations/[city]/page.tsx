@@ -58,6 +58,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       <JsonLd data={placeJsonLd} />
       <PageIntro
         next="cream"
+        marquee={c.attractions.map((a) => a.name)}
         crumbs={[
           { name: "Destinations", href: "/destinations" },
           { name: c.name, href: `/destinations/${c.slug}` },

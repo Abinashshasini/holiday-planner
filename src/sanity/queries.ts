@@ -12,6 +12,8 @@ export type SanityPackage = {
   price: string;
   originalPrice?: number;
   discountedPrice?: number;
+  /** "per person" (default) | "per car" | "per group" */
+  priceUnit?: string;
   isOnSale?: boolean;
   category: string;
   highlights: string[];
@@ -34,6 +36,7 @@ const ALL_PACKAGES_QUERY = `
     duration,
     originalPrice,
     discountedPrice,
+    priceUnit,
     isOnSale,
     category,
     highlights,
@@ -62,6 +65,7 @@ const PACKAGE_BY_SLUG_QUERY = `
     duration,
     originalPrice,
     discountedPrice,
+    priceUnit,
     isOnSale,
     category,
     highlights,

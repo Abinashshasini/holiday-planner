@@ -4,23 +4,24 @@ import ConditionalShell from "@/components/ConditionalShell";
 import Analytics from "@/components/site/Analytics";
 import PlanTripBand from "@/components/site/PlanTripBand";
 import TripFormLoader from "@/components/site/TripFormLoader";
+import Reveal from "@/components/site/Reveal";
+import SmoothScroll from "@/components/site/SmoothScroll";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import MobileActionBar from "@/components/site/MobileActionBar";
 import { ADDRESS, EMAIL, PHONE_E164, SITE_NAME, SITE_URL } from "@/components/site/data";
-import { Fraunces, Inter } from "next/font/google";
 import localFont from "next/font/local";
 
-// Headings: Fraunces (variable weight). Body: Inter. Self-hosted by next/font, so no
-// request to Google from the visitor's browser and no layout shift when they load.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-display",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
+// One typeface for everything: Overused Grotesk (OFL licence, files in ./fonts), bold for headings.
+// Self-hosted by next/font: no request to Google and no layout shift when it loads.
+const grotesk = localFont({
+  src: [
+    { path: "./fonts/OverusedGrotesk-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/OverusedGrotesk-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/OverusedGrotesk-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/OverusedGrotesk-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/OverusedGrotesk-800.woff2", weight: "800", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-main",
 });
@@ -117,7 +118,7 @@ const websiteJsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${fraunces.variable} ${inter.variable} ${geist.variable}`}>
+    <html lang="en-IN" className={`${grotesk.variable} ${geist.variable}`}>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
@@ -132,6 +133,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <>
               <Analytics />
               <TripFormLoader />
+              <Reveal />
+              <SmoothScroll />
             </>
           }
         >
