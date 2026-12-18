@@ -8,7 +8,7 @@ import { sameSecret } from "@/lib/web/secret";
 
 /**
  * Google Ads lead form webhook. In Google Ads → the lead form → "Export leads from Google Ads" →
- * webhook: URL https://www.holidayplanner.agency/api/leads/google and the key from GOOGLE_LEAD_FORM_KEY.
+ * webhook: URL https://holidayplanner.agency/api/leads/google and the key from GOOGLE_LEAD_FORM_KEY.
  * Google expects 200 "{}" on success; 4xx is not retried, 5xx is retried.
  * Never log names, numbers or bodies here.
  */

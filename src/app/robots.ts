@@ -14,7 +14,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/dashboard", "/studio/"],
       },
     ],
-    sitemap: "https://www.holidayplanner.agency/sitemap.xml",
-    host: "https://www.holidayplanner.agency",
+    sitemap: "https://holidayplanner.agency/sitemap.xml",
+    host: "https://holidayplanner.agency",
   };
 }

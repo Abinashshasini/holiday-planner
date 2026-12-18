@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Privacy Policy",
     description:
       "What Holiday Planner collects when you call or WhatsApp us from the website, why, who handles it, and how to ask us to see or delete it.",
-    url: "https://www.holidayplanner.agency/privacy",
+    url: "https://holidayplanner.agency/privacy",
     type: "website",
     siteName: "Holiday Planner",
     locale: "en_IN",
@@ -34,13 +34,13 @@ export default function PrivacyPage() {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://www.holidayplanner.agency",
+        item: "https://holidayplanner.agency",
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Privacy Policy",
-        item: "https://www.holidayplanner.agency/privacy",
+        item: "https://holidayplanner.agency/privacy",
       },
     ],
   };

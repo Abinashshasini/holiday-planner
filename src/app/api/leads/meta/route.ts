@@ -8,7 +8,7 @@ import { sameSecret } from "@/lib/web/secret";
 /**
  * Meta (Facebook/Instagram) Lead Ads, delivered by a Make.com scenario:
  * "Facebook Lead Ads → Watch new leads" → "HTTP → Make a request" POST to
- * https://www.holidayplanner.agency/api/leads/meta with header "Authorization: Bearer <META_LEADS_SECRET>"
+ * https://holidayplanner.agency/api/leads/meta with header "Authorization: Bearer <META_LEADS_SECRET>"
  * and a JSON body (see metaLeadSchema: leadId, name, phone, email, city, formName, campaignName,
  * adsetName, adName, platform, answers, or Meta's own field_data).
  * Never log names, numbers or bodies here.

@@ -1,7 +1,7 @@
 // One place for the public site's contact details and fixed content.
 // Change the number here and it changes everywhere (links, footer, structured data).
 
-export const SITE_URL = "https://www.holidayplanner.agency";
+export const SITE_URL = "https://holidayplanner.agency";
 export const SITE_NAME = "Holiday Planner";
 
 export const PHONE_DISPLAY = "+91 98611 51591";

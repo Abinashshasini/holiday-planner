@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Terms of Service",
     description:
       "Holiday Planner's terms of service: booking policies, cancellation rules & responsibilities for Odisha tour packages and car rentals.",
-    url: "https://www.holidayplanner.agency/terms",
+    url: "https://holidayplanner.agency/terms",
     type: "website",
     siteName: "Holiday Planner",
     locale: "en_IN",
@@ -34,13 +34,13 @@ export default function TermsPage() {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://www.holidayplanner.agency",
+        item: "https://holidayplanner.agency",
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Terms of Service",
-        item: "https://www.holidayplanner.agency/terms",
+        item: "https://holidayplanner.agency/terms",
       },
     ],
   };
