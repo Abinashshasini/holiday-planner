@@ -10,8 +10,8 @@ import * as schema from "./schema";
  * hence `prepare: false`.
  */
 export function createDb(url: string, options: { max?: number } = {}) {
-  // Fail within 10 s with a clear error instead of hanging until the hosting platform's timeout.
-  const sql = postgres(url, { prepare: false, max: options.max ?? 5, connect_timeout: 10, idle_timeout: 20 });
+  // Fail within 5 s with a clear error instead of hanging until the hosting platform's timeout.
+  const sql = postgres(url, { prepare: false, max: options.max ?? 5, connect_timeout: 5, idle_timeout: 20 });
   return { db: drizzle(sql, { schema, casing: "snake_case" }), sql };
 }
 
