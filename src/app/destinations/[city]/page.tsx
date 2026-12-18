@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { popularCitiesData } from "@/utils";
-import { getAllPackages } from "@/sanity/queries";
+import { getBookablePackages } from "@/sanity/queries";
 import { Band } from "@/components/site/Band";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
 import PackageCard from "@/components/site/PackageCard";
@@ -40,7 +40,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
 
   // Packages that visit this place (matched on the place name in the package's places or title).
   const key = c.name.split(" ")[0].toLowerCase();
-  const packages = (await getAllPackages().catch(() => [])).filter((p) => `${p.location} ${p.title}`.toLowerCase().includes(key)).slice(0, 3);
+  const packages = (await getBookablePackages().catch(() => [])).filter((p) => `${p.location} ${p.title}`.toLowerCase().includes(key)).slice(0, 3);
 
   const placeJsonLd = {
     "@context": "https://schema.org",

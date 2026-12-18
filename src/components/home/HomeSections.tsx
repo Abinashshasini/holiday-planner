@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { indiaMonth, isSeasonalNow } from "@/lib/package-season";
 import type { SanityPackage } from "@/sanity/queries";
 import PackageCard from "@/components/site/PackageCard";
 import {
@@ -168,6 +169,7 @@ export function Statement() {
 
 /** Puri trips first: with Gangasagar Mela they are what most people book. */
 const PURI = /puri|jagannath|ratha/i;
+const SAGAR = /ganga\s?sagar|sagar island/i;
 
 /** The Gangasagar Mela trip, shown first among the packages (it has its own page, not a Sanity package). */
 function GangasagarCard() {
@@ -216,12 +218,16 @@ function GangasagarCard() {
 }
 
 export function PackagesSection({ packages }: { packages: SanityPackage[] }) {
-  const sorted = [...packages].sort(
-    (a, b) =>
-      Number(PURI.test(`${b.title} ${b.location}`)) -
-      Number(PURI.test(`${a.title} ${a.location}`)),
-  );
-  const shown = sorted.slice(0, 5);
+  // In-season specials first (e.g. Gangasagar in winter), then Puri trips, then the Sanity order.
+  const month = indiaMonth();
+  const score = (p: SanityPackage) =>
+    (isSeasonalNow(p, month) ? 2 : 0) +
+    (PURI.test(`${p.title} ${p.location}`) ? 1 : 0);
+  const sorted = [...packages].sort((a, b) => score(b) - score(a));
+  // Once a Gangasagar package exists in Sanity it shows like any other (in its season);
+  // until then, the fixed card links to the Mela page.
+  const hasSagar = packages.some((p) => SAGAR.test(`${p.title} ${p.location}`));
+  const shown = sorted.slice(0, hasSagar ? 6 : 5);
   return (
     <section
       id="packages"
@@ -257,16 +263,18 @@ export function PackagesSection({ packages }: { packages: SanityPackage[] }) {
           ) : null}
         </div>
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <li
-            className="hp-stack flex"
-            style={{ "--i": 0 } as React.CSSProperties}
-          >
-            <PopIn className="flex w-full">
-              <Tilt className="flex w-full">
-                <GangasagarCard />
-              </Tilt>
-            </PopIn>
-          </li>
+          {hasSagar ? null : (
+            <li
+              className="hp-stack flex"
+              style={{ "--i": 0 } as React.CSSProperties}
+            >
+              <PopIn className="flex w-full">
+                <Tilt className="flex w-full">
+                  <GangasagarCard />
+                </Tilt>
+              </PopIn>
+            </li>
+          )}
           {shown.map((p, i) => (
             <li
               key={p._id}

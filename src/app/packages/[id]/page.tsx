@@ -10,6 +10,26 @@ import { HOURS, PHONE_DISPLAY, SITE_NAME, SITE_URL, telLink, whatsappLink } from
 import { ChatIcon, PhoneIcon } from "@/components/site/icons";
 import { RiseLine } from "@/components/motion";
 import { ParallaxImage } from "@/components/motion/Cinematic";
+import { fullMonth, monthRange } from "@/lib/package-season";
+
+const MEALS: Record<string, string> = {
+  none: "No meals included",
+  breakfast: "Breakfast every day",
+  "breakfast-dinner": "Breakfast and dinner",
+  all: "All meals",
+};
+const PACE: Record<string, string> = {
+  relaxed: "Relaxed: short drives, free time",
+  moderate: "Moderate: some long days",
+  packed: "Packed: lots in a short time",
+};
+
+function groupSize(min?: number, max?: number): string | null {
+  if (min && max) return min === max ? `${min} people` : `${min}–${max} people`;
+  if (max) return `Up to ${max} people`;
+  if (min) return `${min}+ people`;
+  return null;
+}
 
 // Pages are built ahead of time for every package and refreshed when Sanity publishes.
 export const revalidate = 3600;
@@ -69,6 +89,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
   const photo = pkg.coverImage ?? pkg.image;
   const askPrice = whatsappLink(`Hi Holiday Planner, I'm interested in "${pkg.title}". My dates: `);
   const related = all
+    .filter((p) => p.inSeason)
     .filter((p) => p.slug.current !== pkg.slug.current && (p.category === pkg.category || p.location === pkg.location))
     .concat(all.filter((p) => p.slug.current !== pkg.slug.current))
     .filter((p, i, arr) => arr.findIndex((x) => x._id === p._id) === i)
@@ -92,20 +113,41 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
           },
         }
       : {}),
-    ...(pkg.discountedPrice ?? pkg.originalPrice
+    ...(pkg.currentPrice
       ? {
           offers: {
             "@type": "Offer",
-            price: pkg.discountedPrice ?? pkg.originalPrice,
+            price: pkg.currentPrice,
             priceCurrency: "INR",
             url,
-            availability: "https://schema.org/InStock",
+            availability: pkg.inSeason ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
             seller: { "@id": `${SITE_URL}/#business` },
           },
         }
       : {}),
     provider: { "@type": "TravelAgency", "@id": `${SITE_URL}/#business`, name: SITE_NAME },
   };
+
+  const faqJsonLd = pkg.faqs?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: pkg.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      }
+    : null;
+
+  // Quick facts, shown only when filled in Sanity.
+  const facts = [
+    { label: "Duration", value: pkg.duration },
+    { label: "Best time to go", value: pkg.bestTime ?? (pkg.availableMonths?.length ? monthRange(pkg.availableMonths) : null) },
+    { label: "Group size", value: groupSize(pkg.groupMin, pkg.groupMax) },
+    { label: "Pace", value: pkg.pace ? PACE[pkg.pace] : null },
+    { label: "Meals", value: pkg.mealPlan ? MEALS[pkg.mealPlan] : null },
+    { label: "Car", value: pkg.vehicle },
+    { label: "Pick-up", value: pkg.pickup },
+    { label: "Drop", value: pkg.drop ?? (pkg.pickup ? "Same as pick-up" : null) },
+  ].filter((f): f is { label: string; value: string } => Boolean(f.value));
+  const seasonal = (pkg.availableMonths?.length ?? 0) > 0 && (pkg.availableMonths?.length ?? 0) < 12;
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -121,6 +163,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(tripJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      {faqJsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} /> : null}
 
       <article className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 pt-6 pb-20 md:px-6 md:pt-8">
         <nav aria-label="Breadcrumb" className="text-sm text-soft">
@@ -148,6 +191,13 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
               From <strong className="text-2xl">{price}</strong> {priceUnit(pkg)}
             </p>
           ) : null}
+          {!pkg.inSeason && pkg.nextOpen ? (
+            <p className="mt-2 rounded-2xl border border-[#ebc89c] bg-saffron-wash px-5 py-4 text-[17px]">
+              <strong>This trip runs {pkg.seasonLabel}.</strong> The next one starts in {fullMonth(pkg.nextOpen)}. Message us now to plan ahead and get the best hotels.
+            </p>
+          ) : seasonal ? (
+            <p className="mt-1 self-start rounded-full bg-saffron-wash px-3.5 py-1.5 text-sm font-semibold">In season now · runs {pkg.seasonLabel}</p>
+          ) : null}
         </header>
 
         {photo ? (
@@ -160,6 +210,28 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
 
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="flex min-w-0 flex-col gap-12">
+            {facts.length ? (
+              <section aria-labelledby="facts" className="flex flex-col gap-4">
+                <h2 id="facts" className="sr-only">Trip at a glance</h2>
+                <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  {facts.map((f) => (
+                    <div key={f.label} className="flex flex-col gap-1 rounded-2xl border border-[#e6d8c3] bg-white px-4 py-3.5">
+                      <dt className="text-[13px] font-semibold tracking-[0.04em] text-soft uppercase">{f.label}</dt>
+                      <dd className="text-[15px] leading-snug font-semibold">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {pkg.goodFor?.length ? (
+                  <p className="flex flex-wrap items-center gap-2 text-[15px]">
+                    <span className="font-semibold">Good for:</span>
+                    {pkg.goodFor.map((g) => (
+                      <span key={g} className="rounded-full bg-[#ecf6ee] px-3 py-1 text-sm font-semibold text-[#166534]">{g}</span>
+                    ))}
+                  </p>
+                ) : null}
+              </section>
+            ) : null}
+
             {pkg.overview ? (
               <section aria-labelledby="about-trip" className="flex flex-col gap-3">
                 <h2 id="about-trip" className="font-serif text-[30px] font-medium">About this trip</h2>
@@ -171,6 +243,19 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
                     ))}
                   </ul>
                 ) : null}
+              </section>
+            ) : null}
+
+            {pkg.gallery?.length ? (
+              <section aria-labelledby="photos" className="flex flex-col gap-4">
+                <h2 id="photos" className="font-serif text-[30px] font-medium">Photos from this trip</h2>
+                <ul className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:thin] md:mx-0 md:px-0">
+                  {pkg.gallery.map((g, i) => (
+                    <li key={`${g.url}-${i}`} className="relative aspect-[4/3] w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl bg-paper sm:w-[46%]">
+                      <Image src={`${g.url}?w=900&auto=format`} alt={g.alt ?? `${pkg.title}, photo ${i + 1}`} fill sizes="(min-width: 640px) 46vw, 78vw" className="object-cover" />
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : null}
 
@@ -188,6 +273,24 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
                     </li>
                   ))}
                 </ol>
+              </section>
+            ) : null}
+
+            {pkg.hotels?.length ? (
+              <section aria-labelledby="stay" className="flex flex-col gap-4">
+                <h2 id="stay" className="font-serif text-[30px] font-medium">Where you&rsquo;ll stay</h2>
+                <ul className="flex flex-col overflow-hidden rounded-2xl border border-[#e6d8c3] bg-white">
+                  {pkg.hotels.map((h, i) => (
+                    <li key={`${h.place}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[#efe6d8] px-5 py-4 first:border-t-0">
+                      <div className="flex flex-col">
+                        <span className="font-semibold">{h.place}{h.hotel ? ` · ${h.hotel}` : ""}</span>
+                        {h.nights ? <span className="text-sm text-soft">{h.nights}</span> : null}
+                      </div>
+                      {h.level ? <span className="rounded-full bg-paper px-3 py-1 text-sm font-semibold">{h.level}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+                {pkg.mealPlan ? <p className="text-body">Meals: {MEALS[pkg.mealPlan]}.</p> : null}
               </section>
             ) : null}
 
@@ -218,6 +321,54 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
                 </div>
               </section>
             ) : null}
+
+            {pkg.thingsToCarry?.length ? (
+              <section aria-labelledby="carry" className="flex flex-col gap-4">
+                <h2 id="carry" className="font-serif text-[30px] font-medium">What to carry</h2>
+                <ul className="grid gap-2.5 sm:grid-cols-2">
+                  {pkg.thingsToCarry.map((x) => (
+                    <li key={x} className="flex gap-2 text-[#3F3B35]"><span aria-hidden="true" className="text-saffron-deep">•</span>{x}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {pkg.faqs?.length ? (
+              <section aria-labelledby="trip-faq" className="flex flex-col gap-4">
+                <h2 id="trip-faq" className="font-serif text-[30px] font-medium">Questions about this trip</h2>
+                <div className="flex flex-col gap-3">
+                  {pkg.faqs.map((f, i) => (
+                    <details key={f.q} name="trip-faq" open={i === 0} className="hp-acc group rounded-2xl border border-[#d6c8b2] bg-white transition-colors open:border-ink hover:border-[#b9a88e]">
+                      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
+                        {f.q}
+                        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full border border-[#d6c8b2] text-lg leading-none transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:border-ink group-open:bg-ink group-open:text-white">+</span>
+                      </summary>
+                      <p className="px-5 pb-5 whitespace-pre-line text-body">{f.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            <section aria-labelledby="terms" className="grid gap-4 sm:grid-cols-2">
+              <h2 id="terms" className="sr-only">Payment and cancellation</h2>
+              <div className="flex flex-col gap-2 rounded-2xl border border-[#e6d8c3] bg-white p-[22px]">
+                <h3 className="font-semibold">Payment</h3>
+                <p className="whitespace-pre-line text-body">{pkg.paymentTerms || "Pay 10% to confirm your booking. The rest is paid before the trip starts."}</p>
+              </div>
+              <div className="flex flex-col gap-2 rounded-2xl border border-[#e6d8c3] bg-white p-[22px]">
+                <h3 className="font-semibold">Cancellation</h3>
+                {pkg.cancellationPolicy ? (
+                  <p className="whitespace-pre-line text-body">{pkg.cancellationPolicy}</p>
+                ) : (
+                  <p className="text-body">
+                    See our{" "}
+                    <Link href="/terms" className="font-semibold underline underline-offset-4">booking terms</Link>{" "}
+                    for refunds and changes.
+                  </p>
+                )}
+              </div>
+            </section>
           </div>
 
           <aside aria-label="Price and booking" className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-[26px] shadow-[0_1px_2px_rgb(27_26_23/0.04),0_8px_24px_-12px_rgb(27_26_23/0.12)] lg:sticky lg:top-6">
@@ -227,7 +378,24 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
                 <p>
                   <strong className="font-serif text-[40px] font-semibold">{price}</strong> <span className="text-soft">{priceUnit(pkg)}</span>
                 </p>
+                {pkg.currentPriceLabel ? <p className="text-sm font-semibold text-saffron-deep">{pkg.currentPriceLabel} price</p> : null}
                 <p className="text-sm text-soft">Two people sharing a room. Children: ask us.</p>
+                {pkg.seasonalPrices?.length ? (
+                  <dl className="mt-3 flex flex-col gap-1.5 border-t border-[#EDE8DF] pt-3 text-sm">
+                    {pkg.seasonalPrices.map((sp) => (
+                      <div key={sp.label} className="flex justify-between gap-3">
+                        <dt className="text-soft">{sp.label} <span className="whitespace-nowrap">({monthRange(sp.months)})</span></dt>
+                        <dd className="font-semibold">₹{sp.price.toLocaleString("en-IN")}</dd>
+                      </div>
+                    ))}
+                    {pkg.discountedPrice ?? pkg.originalPrice ? (
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-soft">Rest of the year</dt>
+                        <dd className="font-semibold">₹{(pkg.discountedPrice ?? pkg.originalPrice)!.toLocaleString("en-IN")}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                ) : null}
               </div>
             ) : (
               <p className="font-serif text-2xl">Price on request</p>
@@ -240,7 +408,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
             </a>
             <ul className="flex flex-col gap-2 border-t border-[#EDE8DF] pt-4 text-sm text-[#3F3B35]">
               <li>✓ Reply within 1 hour, {HOURS}</li>
-              <li>✓ Pay 10% to confirm</li>
+              <li>✓ {pkg.paymentTerms ? "Easy payment terms, see below" : "Pay 10% to confirm"}</li>
               <li>✓ Change hotel, days or places</li>
             </ul>
           </aside>

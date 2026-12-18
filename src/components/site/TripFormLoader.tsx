@@ -1,4 +1,4 @@
-import { getAllPackages } from "@/sanity/queries";
+import { getBookablePackages } from "@/sanity/queries";
 import { getSiteContent } from "@/sanity/siteContent";
 import Tracking from "./Tracking";
 import TripForm from "./TripForm";
@@ -8,7 +8,7 @@ import TripForm from "./TripForm";
  * Loads the package list for "Which trip?" and the Google rating for the trust line (both cached).
  */
 export default async function TripFormLoader() {
-  const [packages, content] = await Promise.all([getAllPackages().catch(() => []), getSiteContent()]);
+  const [packages, content] = await Promise.all([getBookablePackages().catch(() => []), getSiteContent()]);
   const rating = { value: content.rating.value, count: content.rating.count };
   return (
     <>

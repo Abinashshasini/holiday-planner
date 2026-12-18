@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAllPackages } from "@/sanity/queries";
+import { getBookablePackages } from "@/sanity/queries";
 import { SITE_URL } from "@/components/site/data";
 import { getHomeReviews } from "@/sanity/reviews";
 import { getSiteContent } from "@/sanity/siteContent";
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [packages, content, reviews] = await Promise.all([getAllPackages().catch(() => []), getSiteContent(), getHomeReviews()]);
+  const [packages, content, reviews] = await Promise.all([getBookablePackages().catch(() => []), getSiteContent(), getHomeReviews()]);
 
   const faqJsonLd = {
     "@context": "https://schema.org",
