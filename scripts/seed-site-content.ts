@@ -10,8 +10,17 @@ const num = (s: string) => Number(s.replace(/[^\d]/g, ""));
 async function main() {
   const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
   const token = process.env.SANITY_API_WRITE_TOKEN;
-  if (!projectId || !token) throw new Error("Set NEXT_PUBLIC_SANITY_PROJECT_ID and SANITY_API_WRITE_TOKEN in .env.local");
-  const client = createClient({ projectId, dataset: process.env.NEXT_PUBLIC_SANITY_DATASET ?? "production", apiVersion: "2024-01-01", useCdn: false, token });
+  if (!projectId || !token)
+    throw new Error(
+      "Set NEXT_PUBLIC_SANITY_PROJECT_ID and SANITY_API_WRITE_TOKEN in .env.local",
+    );
+  const client = createClient({
+    projectId,
+    dataset: process.env.NEXT_PUBLIC_SANITY_DATASET ?? "production",
+    apiVersion: "2024-01-01",
+    useCdn: false,
+    token,
+  });
 
   const doc = {
     _id: "siteContent",
@@ -28,10 +37,14 @@ async function main() {
       night: num(r.night),
     })),
     faqs: FAQS.map((f, i) => ({ _key: `faq${i}`, _type: "faq", ...f })),
-    googleRating: { value: 4.9, count: 79 },
+    googleRating: { value: 4.9, count: 100 },
   };
   const res = await client.createIfNotExists(doc);
-  console.log(res._rev ? "Website content is in Sanity. Edit it at /studio → Website content." : "Done.");
+  console.log(
+    res._rev
+      ? "Website content is in Sanity. Edit it at /studio → Website content."
+      : "Done.",
+  );
 }
 
 main().catch((err) => {

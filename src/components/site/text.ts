@@ -8,3 +8,8 @@ export function firstSentence(text: string, max = 170): string {
 export function formatDate(iso: string): string {
   return new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 }
+
+/** How a review count is shown: 100 or more is rounded down to the hundred ("104" → "100+"), so it stays true as reviews come in. */
+export function reviewCount(count: number): string {
+  return count >= 100 ? `${Math.floor(count / 100) * 100}+` : String(count);
+}

@@ -5,6 +5,9 @@ import PackageCard from "@/components/site/PackageCard";
 import { Band } from "@/components/site/Band";
 import { PAGE_IMAGES, PHONE_DISPLAY, SITE_URL, telLink, whatsappLink, ogImages } from "@/components/site/data";
 import { ChatIcon, PhoneIcon } from "@/components/site/icons";
+import { CalendarDays } from "lucide-react";
+import { btn, CheckList, Stepper } from "@/components/site/ui";
+import { FaqItem } from "@/components/home/HomeSections";
 
 /**
  * Gangasagar Mela 2027 landing page, in English and Bengali (most Gangasagar pilgrims are Bengali).
@@ -151,14 +154,14 @@ export default async function GangasagarPage({ lang }: { lang: Lang }) {
         eyebrow={c.eyebrow}
         title={c.title}
         image={image}
-        next="white"
+        next="cream"
         lead={<p>{c.lead}</p>}
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <a href={wa} data-package-name="Gangasagar Mela 2027" className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-saffron-light px-6 text-[17px] font-semibold text-ink">
+            <a href={wa} data-package-name="Gangasagar Mela 2027" className={btn.saffron}>
               <ChatIcon /> {c.ctaWhatsApp}
             </a>
-            <a href={telLink} className="hp-glass inline-flex min-h-[52px] items-center gap-2 rounded-full px-6 text-[17px] font-semibold text-white">
+            <a href={telLink} className="hp-glass inline-flex min-h-[52px] items-center gap-2.5 rounded-full px-7 text-[16px] font-semibold text-white hover:bg-white/20">
               <PhoneIcon /> {c.ctaCall} {PHONE_DISPLAY}
             </a>
             <Link href={PATHS[other]} hrefLang={other === "bn" ? "bn" : "en"} lang={other === "bn" ? "bn" : "en"} className="px-2 font-medium text-white underline underline-offset-4">
@@ -168,16 +171,20 @@ export default async function GangasagarPage({ lang }: { lang: Lang }) {
         }
       />
 
-      <Band tone="white" next="wash" shape="wave" aria-labelledby="dates-title">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 py-14 md:px-6">
-          <h2 id="dates-title" className="font-serif text-[32px] font-medium">{c.datesTitle}</h2>
-          <dl className="grid gap-6 md:grid-cols-3">
+      <Band tone="cream" aria-labelledby="dates-title">
+        <div className="wrap flex flex-col gap-10 py-16 md:py-24">
+          <h2 id="dates-title" className="h-section font-serif tracking-[-0.03em]">{c.datesTitle}</h2>
+          {/* The dates as a strip of big figures between hairlines. */}
+          <dl className="grid border-t-2 border-ink md:grid-cols-3">
             {c.dates.map((d) => (
-              <div key={d.label} className="flex flex-col gap-2 rounded-[20px] border border-line bg-cream p-6">
-                <dt className="text-sm font-semibold tracking-wide text-saffron-deep uppercase">{d.label}</dt>
+              <div key={d.label} className="flex flex-col gap-3 border-b border-line-strong py-7 md:border-b-0 md:py-9 md:pr-10 md:not-first:border-l md:not-first:pl-10">
+                <dt className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.14em] text-saffron-deep uppercase">
+                  <CalendarDays aria-hidden="true" className="size-4" strokeWidth={2} />
+                  {d.label}
+                </dt>
                 <dd className="flex flex-col gap-2">
-                  <span className="font-serif text-2xl">{d.value}</span>
-                  {d.note ? <span className="text-sm text-soft">{d.note}</span> : null}
+                  <span className="font-serif text-[clamp(2rem,3.4vw,2.9rem)] leading-[1.05] tracking-[-0.04em]">{d.value}</span>
+                  {d.note ? <span className="text-[15px] text-soft">{d.note}</span> : null}
                 </dd>
               </div>
             ))}
@@ -186,31 +193,22 @@ export default async function GangasagarPage({ lang }: { lang: Lang }) {
         </div>
       </Band>
 
-      <Band tone="wash" next="ink" shape="hills" aria-labelledby="route-title">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 py-14 md:px-6">
-          <h2 id="route-title" className="font-serif text-[32px] font-medium">{c.routeTitle}</h2>
-          <ol className="grid gap-8 md:grid-cols-3">
-            {c.route.map((r, i) => (
-              <li key={r.title} className="relative flex flex-col gap-2 border-t-2 border-ink pt-6">
-                <span aria-hidden="true" className="absolute -top-[9px] left-0 size-4 rounded-full bg-saffron shadow-[0_0_0_5px_var(--color-saffron-wash)]" />
-                <span className="font-serif text-4xl leading-none font-medium">{i + 1}</span>
-                <h3 className="text-lg font-semibold">{r.title}</h3>
-                <p className="text-body">{r.text}</p>
-              </li>
-            ))}
-          </ol>
+      <Band tone="wash" aria-labelledby="route-title">
+        <div className="wrap flex flex-col gap-10 py-16 md:py-24">
+          <h2 id="route-title" className="h-section font-serif tracking-[-0.03em]">{c.routeTitle}</h2>
+          <Stepper steps={c.route} label={c.routeTitle} />
           <p className="text-body">{c.routeNote}</p>
         </div>
       </Band>
 
-      <Band tone="ink" next="cream" shape="curve" aria-labelledby="pk-title">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-14 md:px-6">
+      <Band tone="ink" aria-labelledby="pk-title">
+        <div className="wrap flex flex-col gap-8 py-16 md:py-24">
           <div className="flex flex-col gap-2">
-            <h2 id="pk-title" className="font-serif text-[32px] font-medium">{c.packagesTitle}</h2>
+            <h2 id="pk-title" className="h-section font-serif tracking-[-0.03em]">{c.packagesTitle}</h2>
             <p className="text-body">{packages.length ? c.packagesLead : c.noPackages}</p>
           </div>
           {packages.length ? (
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
               {packages.map((p) => (
                 <li key={p._id} className="flex">
                   <PackageCard pkg={p} />
@@ -218,35 +216,26 @@ export default async function GangasagarPage({ lang }: { lang: Lang }) {
               ))}
             </ul>
           ) : (
-            <a href={wa} data-package-name="Gangasagar Mela 2027" className="inline-flex min-h-[52px] items-center gap-2 self-start rounded-full bg-saffron-light px-6 text-[17px] font-semibold text-ink">
+            <a href={wa} data-package-name="Gangasagar Mela 2027" className={`${btn.saffron} self-start`}>
               <ChatIcon /> {c.ctaWhatsApp}
             </a>
           )}
         </div>
       </Band>
 
-      <Band tone="cream" next="ink" shape="wave">
-        <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-14 md:px-6 lg:grid-cols-2">
+      <Band tone="cream">
+        <div className="wrap grid gap-14 py-16 md:py-24 lg:grid-cols-2 lg:gap-20">
           <section aria-labelledby="tips-title" className="flex flex-col gap-4">
-            <h2 id="tips-title" className="font-serif text-[32px] font-medium">{c.tipsTitle}</h2>
-            <div className="hp-prose">
-              <ul>
-                {c.tips.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
+            <h2 id="tips-title" className="h-section font-serif tracking-[-0.03em]">{c.tipsTitle}</h2>
+            <CheckList items={c.tips} className="mt-2" />
           </section>
           <section aria-labelledby="faq-title" className="flex flex-col gap-4">
-            <h2 id="faq-title" className="font-serif text-[32px] font-medium">{c.faqTitle}</h2>
-            <dl className="flex flex-col gap-6">
-              {c.faqs.map((f) => (
-                <div key={f.q}>
-                  <dt className="text-[17px] font-semibold">{f.q}</dt>
-                  <dd className="mt-1.5 text-body">{f.a}</dd>
-                </div>
+            <h2 id="faq-title" className="h-section font-serif tracking-[-0.03em]">{c.faqTitle}</h2>
+            <div className="mt-2 border-t-2 border-ink">
+              {c.faqs.map((f, i) => (
+                <FaqItem key={f.q} q={f.q} a={f.a} open={i === 0} name="sagar-faq" n={i + 1} />
               ))}
-            </dl>
+            </div>
           </section>
         </div>
       </Band>

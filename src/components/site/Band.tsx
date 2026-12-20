@@ -109,8 +109,10 @@ export function Divider({ shape, color }: { shape: Shape; color: string }) {
 }
 
 /**
- * A full-width page section with a background tone. With `next`, it ends in an SVG edge
- * shaped like `shape` in the next section's colour (and reserves room for it).
+ * A full-width page section with a background tone. Dark (ink) sections float as rounded panels on
+ * the cream page. The temple skyline is the site's one signature edge: with `next` and
+ * `shape="temples"` the section ends in it, painted in the next section's colour. Other shapes are
+ * kept for compatibility but draw a clean straight edge (one consistent look across the site).
  */
 export function Band({
   tone,
@@ -120,10 +122,12 @@ export function Band({
   children,
   ...rest
 }: ComponentProps<"section"> & { tone: Tone; next?: Tone; shape?: Shape }) {
+  const edge = next && shape === "temples";
+  const panel = tone === "ink" ? "panel my-2 overflow-hidden lg:my-3" : "";
   return (
-    <section {...rest} className={`relative ${BG[tone]} ${next ? "pb-[52px] md:pb-[96px]" : ""} ${className}`}>
+    <section {...rest} className={`relative ${BG[tone]} ${panel} ${edge ? "pb-[52px] md:pb-[96px]" : ""} ${className}`}>
       {children}
-      {next ? <Divider shape={shape} color={TONES[next]} /> : null}
+      {edge ? <Divider shape={shape} color={TONES[next]} /> : null}
     </section>
   );
 }

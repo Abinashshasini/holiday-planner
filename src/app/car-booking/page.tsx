@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import { Band } from "@/components/site/Band";
 import { getSiteContent } from "@/sanity/siteContent";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
-import { ContactBand } from "@/components/home/HomeSections";
 import { GROUP_VEHICLES, LUXURY_CARS, SITE_NAME, SITE_URL, type Vehicle, whatsappLink, PAGE_IMAGES, ogImages } from "@/components/site/data";
 import { ChatIcon } from "@/components/site/icons";
+import { BusFront, CarFront, ClipboardList, Gem, IndianRupee, MessageCircle, Route, Users } from "lucide-react";
+import { btn, CheckList, SectionHead, Stepper } from "@/components/site/ui";
 
 export const metadata: Metadata = {
   title: "Car Rental with Driver in Bhubaneswar: Rates",
@@ -18,24 +19,26 @@ export const metadata: Metadata = {
 const toNumber = (inr: string) => Number(inr.replace(/[^0-9]/g, ""));
 
 const STEPS = [
-  { title: "Send your trip", text: "On WhatsApp: date, pickup time, pickup place, where to, and how many people." },
-  { title: "Get the fare", text: "We reply with the car and the total fare within 1 hour." },
-  { title: "Pay 10% to confirm", text: "The driver's name, number and car details reach you one day before." },
+  { title: "Send your trip", text: "On WhatsApp: date, pickup time, pickup place, where to, and how many people.", icon: MessageCircle },
+  { title: "Get the fare", text: "We reply with the car and the total fare within 1 hour.", icon: ClipboardList },
+  { title: "Pay 10% to confirm", text: "The driver's name, number and car details reach you one day before.", icon: IndianRupee },
 ];
 
 function VehicleCard({ v, ask }: { v: Vehicle; ask: string }) {
   return (
     <li className="flex">
-      <article className="flex w-full flex-col overflow-hidden rounded-[20px] border border-line bg-white">
-        <div className="relative aspect-[16/10] bg-paper">
-          <Image src={v.image} alt={v.name} fill sizes="(min-width: 1200px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+      <article className="hp-lift group flex w-full flex-col overflow-hidden rounded-[24px] bg-white text-ink shadow-soft ring-1 ring-line">
+        <div className="hp-zoom relative aspect-[16/10] overflow-hidden bg-paper">
+          <Image src={v.image} alt={v.name} fill sizes="(min-width: 1360px) 420px, (min-width: 1024px) 31vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+          <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[13px] font-semibold shadow-sm">
+            <Users aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
+            {v.seats} guests + driver
+          </span>
         </div>
-        <div className="flex flex-1 flex-col gap-1.5 p-5">
-          <h3 className="text-lg font-semibold">{v.name}</h3>
-          <p className="text-sm text-soft">
-            {v.seats} guests + driver{v.note ? ` · ${v.note}` : ""}
-          </p>
-          <a href={whatsappLink(ask)} data-service="cab" data-package-name={`Car: ${v.name} (${v.seats} seats)`} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-3 font-semibold underline underline-offset-4">
+        <div className="flex flex-1 flex-col gap-2 p-6">
+          <h3 className="text-[20px] font-semibold tracking-[-0.015em]">{v.name}</h3>
+          {v.note ? <p className="text-[15px] text-soft">{v.note}</p> : null}
+          <a href={whatsappLink(ask)} data-service="cab" data-package-name={`Car: ${v.name} (${v.seats} seats)`} className={`${btn.outline} mt-auto self-start !min-h-11 !px-5 text-[15px]`}>
             <ChatIcon /> Ask for this one
             <span className="sr-only">: {v.name}, {v.seats} seats</span>
           </a>
@@ -74,7 +77,7 @@ export default async function CarBookingPage() {
     <>
       <JsonLd data={serviceJsonLd} />
       <PageIntro
-        next="white"
+        next="cream"
         marquee={["Swift Dzire", "Innova Crysta", "Tempo Traveller", "Honda City", "Airport pickup"]}
         crumbs={[{ name: "Car rental", href: "/car-booking" }]}
         eyebrow="Car with driver · Bhubaneswar, Puri and all of Odisha"
@@ -96,17 +99,20 @@ export default async function CarBookingPage() {
         }
       />
 
-      <Band tone="white" next="paper" shape="curve" id="rates" aria-labelledby="rates-title" className="scroll-mt-6">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-14 md:px-6">
-          <div className="flex flex-col gap-2">
-            <h2 id="rates-title" className="font-serif text-[32px] font-medium">Everyday cars</h2>
-            <p className="text-body">AC cars for up to 4 guests, and the Innova Crysta for 7. Fuel and driver allowance are included; tolls and parking are extra.</p>
-          </div>
-          <div className="overflow-x-auto rounded-2xl border border-line" tabIndex={0} role="region" aria-label="Car rates table">
+      <Band tone="cream" id="rates" aria-labelledby="rates-title" className="scroll-mt-24">
+        <div className="wrap flex flex-col gap-8 py-16 md:py-24">
+          <SectionHead
+            id="rates-title"
+            eyebrow="Day rates"
+            icon={CarFront}
+            title="Everyday cars"
+            lead="AC cars for up to 4 guests, and the Innova Crysta for 7. Fuel and driver allowance are included; tolls and parking are extra."
+          />
+          <div className="overflow-x-auto rounded-[24px] bg-white shadow-soft ring-1 ring-line" tabIndex={0} role="region" aria-label="Car rates table">
             <table className="w-full min-w-[720px] border-collapse text-[15px]">
               <caption className="sr-only">Day rates for cars with driver</caption>
               <thead>
-                <tr className="bg-cream text-left text-[13px] text-soft">
+                <tr className="border-b border-line text-left text-[13px] text-soft">
                   <th scope="col" className="px-5 py-3 font-medium">Car</th>
                   <th scope="col" className="px-3 py-3 font-medium">Seats</th>
                   <th scope="col" className="px-3 py-3 font-medium">8 hrs / 80 km</th>
@@ -118,8 +124,13 @@ export default async function CarBookingPage() {
               </thead>
               <tbody>
                 {CAR_RATES.map((c) => (
-                  <tr key={c.name} className="border-t border-[#EDE8DF]">
-                    <th scope="row" className="px-5 py-3.5 text-left font-semibold">{c.name}</th>
+                  <tr key={c.name} className="border-t border-[#EDE8DF] transition-colors first:border-t-0 hover:bg-cream/60">
+                    <th scope="row" className="px-5 py-4 text-left font-semibold">
+                      <span className="inline-flex items-center gap-2.5">
+                        <CarFront aria-hidden="true" className="size-[18px] text-saffron-deep" strokeWidth={1.8} />
+                        {c.name}
+                      </span>
+                    </th>
                     <td className="px-3 py-3.5">{c.seats}</td>
                     <td className="px-3 py-3.5 font-semibold">{c.day8}</td>
                     <td className="px-3 py-3.5">{c.day12}</td>
@@ -131,25 +142,26 @@ export default async function CarBookingPage() {
               </tbody>
             </table>
           </div>
-          <ul className="flex flex-col gap-2 text-[15px] text-[#3F3B35] md:flex-row md:gap-8">
-            <li>✓ Fuel and driver allowance included</li>
-            <li>✓ Tolls and parking extra</li>
-            <li>✓ Pay 10% advance to confirm the booking</li>
-            <li>✓ Rates can be higher in peak season (Rath Yatra, Dec–Jan)</li>
-          </ul>
-          <a href={whatsappLink("Hi, I need a car with driver. Date: , pickup: , going to: ")} data-service="cab" className="inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-ink px-[22px] font-semibold text-white">
+          <CheckList
+            className="sm:grid sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4"
+            items={["Fuel and driver allowance included", "Tolls and parking extra", "Pay 10% advance to confirm the booking", "Rates can be higher in peak season (Rath Yatra, Dec–Jan)"]}
+          />
+          <a href={whatsappLink("Hi, I need a car with driver. Date: , pickup: , going to: ")} data-service="cab" className={`${btn.dark} self-start`}>
             <ChatIcon /> Ask for a car on WhatsApp
           </a>
         </div>
       </Band>
 
-      <Band tone="paper" next="ink" shape="hills" id="groups" aria-labelledby="groups-title" className="scroll-mt-6">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-14 md:px-6">
-        <div className="flex flex-col gap-2">
-          <h2 id="groups-title" className="font-serif text-[32px] font-medium">Groups: 7 to 30 seats</h2>
-          <p className="text-body">For families, pilgrim groups, school trips and office outings. AC, push-back seats and room for luggage. Prices depend on seats and route, so ask us.</p>
-        </div>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <Band tone="paper" id="groups" aria-labelledby="groups-title" className="scroll-mt-24">
+        <div className="wrap flex flex-col gap-10 py-16 md:py-24">
+        <SectionHead
+          id="groups-title"
+          eyebrow="Group travel"
+          icon={BusFront}
+          title="Groups: 7 to 30 seats"
+          lead="For families, pilgrim groups, school trips and office outings. AC, push-back seats and room for luggage. Prices depend on seats and route, so ask us."
+        />
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {GROUP_VEHICLES.map((v) => (
             <VehicleCard key={`${v.name}-${v.seats}`} v={v} ask={`Hi, I'd like the ${v.seats}-seat ${v.name}. Date: , route: `} />
           ))}
@@ -157,13 +169,17 @@ export default async function CarBookingPage() {
         </div>
       </Band>
 
-      <Band tone="ink" next="wash" shape="tilt" id="luxury" aria-labelledby="luxury-title" className="scroll-mt-6">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-14 md:px-6">
-          <div className="flex flex-col gap-2">
-            <h2 id="luxury-title" className="font-serif text-[32px] font-medium">Wedding &amp; luxury cars</h2>
-            <p className="text-body">For weddings, airport arrivals and special days. 4 guests and a driver in each.</p>
-          </div>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <Band tone="ink" id="luxury" aria-labelledby="luxury-title" className="scroll-mt-24">
+        <div className="wrap flex flex-col gap-10 py-16 md:py-24">
+          <SectionHead
+            id="luxury-title"
+            onDark
+            eyebrow="Weddings & special days"
+            icon={Gem}
+            title="Wedding & luxury cars"
+            lead="For weddings, airport arrivals and special days. 4 guests and a driver in each."
+          />
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
             {LUXURY_CARS.map((v) => (
               <VehicleCard key={v.name} v={v} ask={`Hi, I'd like the ${v.name} for a wedding / event. Date: `} />
             ))}
@@ -171,23 +187,13 @@ export default async function CarBookingPage() {
         </div>
       </Band>
 
-      <Band tone="wash" next="ink" shape="wave" aria-labelledby="car-how">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-5 py-14 md:px-6">
-          <h2 id="car-how" className="font-serif text-[32px] font-medium">How booking a car works</h2>
-          <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="relative flex flex-col gap-2 border-t-2 border-ink pt-6">
-                <span aria-hidden="true" className="absolute -top-[9px] left-0 size-4 rounded-full bg-saffron shadow-[0_0_0_5px_var(--color-saffron-wash)]" />
-                <span className="font-serif text-4xl leading-none font-medium">{i + 1}</span>
-                <h3 className="text-lg font-semibold">{s.title}</h3>
-                <p className="text-soft">{s.text}</p>
-              </li>
-            ))}
-          </ol>
+      <Band tone="wash" aria-labelledby="car-how">
+        <div className="wrap flex flex-col gap-10 py-16 md:py-24">
+          <SectionHead id="car-how" eyebrow="3 simple steps" icon={Route} title="How booking a car works" />
+          <Stepper steps={STEPS} label="How booking a car works" />
         </div>
       </Band>
 
-      <ContactBand />
     </>
   );
 }

@@ -40,42 +40,45 @@ export default function BlogPage() {
       />
 
       {lead ? (
-        <section aria-label="Latest post" className="mx-auto max-w-[1200px] px-5 pt-6 pb-10 md:px-6">
-          <article className="hp-lift relative grid overflow-hidden rounded-[24px] border border-line bg-white md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-            <div className="hp-zoom relative aspect-[16/10] overflow-hidden bg-paper md:aspect-auto md:min-h-[340px]">
+        <section aria-label="Latest post" className="wrap pt-6 pb-10">
+          <article className="hp-lift group relative grid overflow-hidden rounded-[28px] bg-white shadow-soft ring-1 ring-line md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <div className="hp-zoom relative aspect-[16/10] overflow-hidden bg-paper md:aspect-auto md:min-h-[420px]">
               <Image src={lead.image} alt="" fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
             </div>
-            <div className="flex flex-col gap-3 p-6 md:p-8">
+            <div className="flex flex-col gap-4 p-7 md:p-10">
+              <p className="inline-flex w-fit items-center rounded-full bg-saffron-wash px-3 py-1 text-[13px] font-semibold text-saffron-deep">Latest guide</p>
               <p className="text-sm text-soft">
                 {lead.category} · {lead.readTime} · <time dateTime={lead.publishDate}>{formatDate(lead.publishDate)}</time>
               </p>
-              <h2 className="font-serif text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-medium">
+              <h2 className="font-serif text-[clamp(1.75rem,3vw,2.6rem)] leading-[1.1] font-medium tracking-[-0.03em]">
                 <Link href={`/blog/${lead.slug}`} className="after:absolute after:inset-0 after:content-['']">{lead.title}</Link>
               </h2>
               <p className="text-body">{lead.excerpt}</p>
-              <span aria-hidden="true" className="mt-auto pt-2 font-semibold">Read the guide →</span>
+              <span aria-hidden="true" className="mt-auto inline-flex items-center gap-2 pt-2 font-semibold">
+                Read the guide <span className="grid size-9 place-items-center rounded-full bg-ink text-white transition-transform group-hover:translate-x-1">→</span>
+              </span>
             </div>
           </article>
         </section>
       ) : null}
 
-      <Band tone="cream" next="ink" shape="wave" aria-label="More posts">
-        <div className="mx-auto max-w-[1200px] px-5 pb-12 md:px-6">
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <Band tone="cream" aria-label="More posts">
+        <div className="wrap pb-16 md:pb-24">
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {rest.map((p) => (
             <li key={p.slug} className="flex">
-              <article className="hp-lift relative flex w-full flex-col overflow-hidden rounded-[20px] border border-line bg-white">
+              <article className="hp-lift relative flex w-full flex-col overflow-hidden rounded-[24px] bg-white shadow-soft ring-1 ring-line">
                 <div className="hp-zoom relative aspect-[3/2] overflow-hidden bg-paper">
-                  <Image src={p.image} alt="" fill sizes="(min-width: 1200px) 384px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                  <Image src={p.image} alt="" fill sizes="(min-width: 1360px) 420px, (min-width: 1024px) 31vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                 </div>
-                <div className="flex flex-1 flex-col gap-2 p-[22px]">
-                  <p className="text-[13px] text-soft">
+                <div className="flex flex-1 flex-col gap-2.5 p-6">
+                  <p className="text-[13px] font-medium text-saffron-deep">
                     {p.category} · {p.readTime}
                   </p>
-                  <h2 className="text-lg leading-snug font-semibold">
+                  <h2 className="text-[20px] leading-snug font-semibold tracking-[-0.015em]">
                     <Link href={`/blog/${p.slug}`} className="after:absolute after:inset-0 after:content-['']">{p.title}</Link>
                   </h2>
-                  <p className="text-sm text-soft">{p.excerpt}</p>
+                  <p className="line-clamp-3 text-[15px] text-soft">{p.excerpt}</p>
                 </div>
               </article>
             </li>

@@ -1,6 +1,14 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// This folder is the project root. Set explicitly so a stray lockfile in a parent folder
+// can't make Next.js look for packages (e.g. tailwindcss) in the wrong place.
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
+  outputFileTracingRoot: ROOT,
   images: {
     // AVIF first (smallest), then WebP; Next picks what the browser supports.
     formats: ["image/avif", "image/webp"],
@@ -29,7 +37,7 @@ const nextConfig = {
 
     return config;
   },
-  turbopack: {},
+  turbopack: { root: ROOT },
   // The old service pages are now sections of /car-booking. 308 keeps their search ranking.
   async redirects() {
     return [

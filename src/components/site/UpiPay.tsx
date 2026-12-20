@@ -32,11 +32,11 @@ export function UpiPay() {
 
   return (
     <section id="pay" aria-labelledby="pay-title" className="scroll-mt-24">
-      <h2 id="pay-title" className="mb-3 text-sm font-semibold tracking-wide text-white uppercase">
+      <h2 id="pay-title" className="mb-4 text-[13px] font-semibold tracking-[0.14em] text-white uppercase">
         Pay advance by UPI
       </h2>
       <div className="flex items-start gap-4">
-        <div className="shrink-0 rounded-lg bg-white p-1.5">
+        <div className="shrink-0 rounded-xl bg-white p-1.5">
           <UpiQr className="size-24 lg:size-20" />
         </div>
         <div className="flex min-w-0 flex-col gap-2 text-[15px]">

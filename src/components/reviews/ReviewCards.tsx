@@ -13,12 +13,12 @@ export default function ReviewCards({ reviews, headingLevel = 3 }: { reviews: Re
         const long = r.text.length > LONG;
         return (
           <li key={r._id} className="flex">
-            <article className="flex w-full flex-col gap-4 rounded-[20px] border border-line bg-white p-6 text-ink">
+            <article className="flex w-full flex-col gap-4 rounded-[24px] bg-white p-6 text-ink shadow-soft ring-1 ring-line md:p-7">
               <div className="flex items-center justify-between gap-3">
                 <Stars rating={r.rating} />
                 <span className="text-sm text-soft">{reviewMonth(r.date)}</span>
               </div>
-              <blockquote className={`font-serif text-[18px] leading-[1.5] whitespace-pre-line ${long ? "line-clamp-5" : ""}`}>“{r.text}”</blockquote>
+              <blockquote className={`text-[17px] leading-relaxed font-medium whitespace-pre-line text-[#2b2925] ${long ? "line-clamp-5" : ""}`}>“{r.text}”</blockquote>
               <ReviewMore review={r} long={long} />
               <footer className="mt-auto flex flex-col gap-0.5 border-t border-line pt-4">
                 <H className="font-semibold">{r.name}</H>

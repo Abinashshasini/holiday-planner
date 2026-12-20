@@ -2,10 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { blogPosts, getBlogBySlug, getBlogSlugs } from "@/utils/blogPosts";
-import { Band, Divider, TONES } from "@/components/site/Band";
+import { Band } from "@/components/site/Band";
 import PageIntro, { JsonLd } from "@/components/site/PageIntro";
 import { formatDate } from "@/components/site/text";
-import { ContactBand } from "@/components/home/HomeSections";
 import { SITE_NAME, SITE_URL } from "@/components/site/data";
 
 export function generateStaticParams() {
@@ -79,22 +78,19 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         />
 
         {/* Post body is trusted HTML written by the team in src/utils/blogPosts.ts. */}
-        <div className={`relative ${related.length ? "pb-[52px] md:pb-[96px]" : ""}`}>
-          <div className="hp-prose mx-auto max-w-[44rem] px-5 pt-10 pb-14 md:px-6" dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
-          {related.length ? <Divider shape="wave" color={TONES.paper} /> : null}
-        </div>
+        <div className="hp-prose mx-auto max-w-[46rem] px-5 pt-12 pb-16 text-[1.125rem] md:px-6 md:pt-16 md:pb-24" dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
       </article>
 
       {related.length ? (
-        <Band tone="paper" next="ink" shape="hills" aria-labelledby="more">
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-14 md:px-6">
-            <h2 id="more" className="font-serif text-[30px] font-medium">Keep reading</h2>
+        <Band tone="paper" aria-labelledby="more">
+          <div className="wrap flex flex-col gap-8 py-16 md:py-24">
+            <h2 id="more" className="h-section font-serif tracking-[-0.03em]">Keep reading</h2>
             <ul className="grid gap-6 md:grid-cols-3">
               {related.map((p) => (
                 <li key={p.slug} className="flex">
-                  <article className="hp-lift relative flex w-full flex-col gap-2 rounded-[20px] border border-line bg-white p-[22px]">
-                    <p className="text-[13px] text-soft">{p.category} · {p.readTime}</p>
-                    <h3 className="text-lg leading-snug font-semibold">
+                  <article className="hp-lift relative flex w-full flex-col gap-3 rounded-[24px] bg-white p-7 shadow-soft ring-1 ring-line">
+                    <p className="text-[13px] font-medium text-saffron-deep">{p.category} · {p.readTime}</p>
+                    <h3 className="text-xl leading-snug font-semibold tracking-[-0.015em]">
                       <Link href={`/blog/${p.slug}`} className="after:absolute after:inset-0 after:content-['']">{p.title}</Link>
                     </h3>
                   </article>
@@ -105,7 +101,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         </Band>
       ) : null}
 
-      <ContactBand />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { sanityClient } from "./client";
-import { inSeasonFirst, indiaMonth, isInSeason, monthRange, nextOpenMonth, seasonalPriceFor, type SeasonalPrice } from "@/lib/package-season";
+import { indiaMonth, isInSeason, monthRange, nextOpenMonth, seasonalPriceFor, type SeasonalPrice } from "@/lib/package-season";
 
 export type SanityPackage = {
   _id: string;
@@ -187,13 +187,10 @@ export async function getPackageBySlug(
 }
 
 /**
- * Packages to list on the website this month: out-of-season ones left out, and seasonal
- * specials that are on now shown first. (Pages and the sitemap still use getAllPackages.)
+ * Packages to list on the website: every package, in the "Display order" set in Sanity
+ * (the query sorts by it). Out-of-season trips stay listed, marked with the months they run,
+ * so festival trips can be booked early.
  */
 export async function getBookablePackages(): Promise<SanityPackage[]> {
-  const all = await getAllPackages();
-  return inSeasonFirst(
-    all.filter((p) => p.inSeason),
-    indiaMonth(),
-  );
+  return getAllPackages();
 }

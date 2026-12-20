@@ -15,18 +15,18 @@ const SEASON_TAGS: Record<string, string> = {
 };
 
 const tagKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-import { ContactBand } from "@/components/home/HomeSections";
+import { FaqItem } from "@/components/home/HomeSections";
+import { CircleHelp, Headset } from "lucide-react";
+import { btn, IconTile, SectionHead } from "@/components/site/ui";
 import { PHONE_DISPLAY, SITE_URL, telLink, PAGE_IMAGES, ogImages } from "@/components/site/data";
 
 export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const packages = await getBookablePackages().catch(() => []);
-  const prices = packages.map((p) => p.discountedPrice ?? p.originalPrice).filter((n): n is number => n != null);
-  const from = prices.length ? `from ₹${Math.min(...prices).toLocaleString("en-IN")}` : "";
-  const description = `${packages.length || "Our"} Odisha and Gangasagar tour packages${from ? ` ${from}` : ""}: Puri, Konark, Chilika, Satkosia and more. Hotel, car and darshan help included. Every plan can be changed.`.replace(/\s+/g, " ");
+  const description = `${packages.length || "Our"} Odisha and Gangasagar tour packages: Puri, Konark, Chilika, Satkosia and more. Hotel, car and darshan help included. Free quote within an hour.`.replace(/\s+/g, " ");
   return {
-    title: "Odisha & Gangasagar Tour Packages with Prices",
+    title: "Odisha & Gangasagar Tour Packages | Free Quote",
     description,
     alternates: { canonical: "/packages" },
     openGraph: { url: `${SITE_URL}/packages`, title: "Odisha & Gangasagar Tour Packages | Holiday Planner", description, images: ogImages(PAGE_IMAGES.tours, "Odisha tour packages") },
@@ -45,16 +45,11 @@ export default async function PackagesPage() {
     ...goodFor.map((g) => ({ value: tagKey(g), label: g, count: count(tagKey(g)) })),
   ].filter((c) => c.count > 0);
 
-  // A short buyer's guide with real numbers from the packages, as visible FAQs (and FAQ schema).
-  const perPerson = packages.filter((p) => p.priceUnit !== "per car" && p.priceUnit !== "per group" && p.currentPrice);
-  const prices = perPerson.map((p) => p.currentPrice!).sort((a, b) => a - b);
-  const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+  // A short buyer's guide, as visible FAQs (and FAQ schema).
   const guideFaqs = [
     {
       q: "How much does an Odisha tour package cost?",
-      a: prices.length
-        ? `Our Odisha packages cost ${inr(prices[0])} to ${inr(prices[prices.length - 1])} per person, with two people sharing a room. The price includes the hotel, an AC car with driver and help at the temples; each package lists exactly what is included.`
-        : "Prices depend on the days, hotels and car. Message us your dates and group size for one clear price.",
+      a: "It depends on the number of days, the hotel level, the car and the season. Send us your dates and who is coming, and we reply with one clear price for your group, usually within an hour. Hotel, AC car with driver and temple help are included; each package lists exactly what is.",
     },
     {
       q: "What is the best time to visit Odisha?",
@@ -99,14 +94,14 @@ export default async function PackagesPage() {
         eyebrow={packages.length ? `${packages.length} packages · every plan can be changed` : "Every plan can be changed"}
         title="Odisha tour packages"
         image={PAGE_IMAGES.tours}
-        lead={<p>Prices are per person with two sharing a room, unless a package says per car. Hotel, car with driver and darshan help are included; each package lists exactly what is and isn&rsquo;t.</p>}
+        lead={<p>Tap &ldquo;Get a quote&rdquo; on any trip for one clear price for your group, usually within an hour. Hotel, car with driver and darshan help are included; each package lists exactly what is and isn&rsquo;t.</p>}
       />
 
-      <Band tone="cream" next="ink" shape="hills" aria-label="All packages">
-        <div className="mx-auto max-w-[1200px] px-5 pt-4 pb-14 md:px-6">
+      <Band tone="cream" aria-label="All packages">
+        <div className="wrap pt-6 pb-16 md:pb-24">
         {packages.length ? (
           <PackageFilters chips={chips} total={packages.length}>
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
               {packages.map((p) => (
                 <li key={p._id} className="flex" data-tags={tagsOf(p).join(" ")}>
                   <PackageCard pkg={p} headingLevel={2} />
@@ -117,40 +112,33 @@ export default async function PackagesPage() {
         ) : (
           <p className="rounded-2xl bg-paper p-6">Packages are loading slowly right now. Call {PHONE_DISPLAY} and we&rsquo;ll tell you about them.</p>
         )}
-        <p className="mt-8 rounded-2xl bg-paper px-[22px] py-[18px] text-[#3F3B35]">
-          Want different days, hotels or places?{" "}
-          <a href={telLink} className="font-semibold underline underline-offset-4">
+        <div className="mt-10 flex flex-col items-start gap-4 rounded-[24px] bg-paper p-6 sm:flex-row sm:items-center md:p-7">
+          <IconTile icon={Headset} tone="ink" />
+          <p className="text-[17px] text-[#3F3B35]">
+            <span className="font-semibold text-ink">Want different days, hotels or places?</span> We&rsquo;ll build a plan for your dates and budget.
+          </p>
+          <a href={telLink} className={`${btn.dark} sm:ml-auto`}>
             Call {PHONE_DISPLAY}
-          </a>{" "}
-          and we&rsquo;ll build a plan for your dates and budget.
-        </p>
+          </a>
+        </div>
 
-        <section aria-labelledby="odisha-guide" className="mt-16 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] md:gap-12">
-          <div className="flex flex-col gap-3">
-            <h2 id="odisha-guide" className="font-serif text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight font-medium">
-              Planning an Odisha tour
-            </h2>
-            <p className="text-body">
+        <section aria-labelledby="odisha-guide" className="mt-20 grid gap-10 md:mt-28 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-16">
+          <div className="flex flex-col gap-4 md:sticky md:top-28 md:self-start">
+            <SectionHead id="odisha-guide" eyebrow="Buyer’s guide" icon={CircleHelp} title="Planning an Odisha tour" />
+            <p className="text-[17px] leading-relaxed text-body">
               Most Odisha tours start in Bhubaneswar and cover Puri, Konark and Chilika in 3 to 6 days. We are a Bhubaneswar team, so the car, driver and hotels are
               ours to arrange directly, and every plan can be changed.
             </p>
           </div>
-          <div className="flex flex-col gap-3">
+          <div className="border-t-2 border-ink">
             {guideFaqs.map((f, i) => (
-              <details key={f.q} name="packages-faq" open={i === 0} className="hp-acc group rounded-2xl border border-[#d6c8b2] bg-white transition-colors open:border-ink hover:border-[#b9a88e]">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full border border-[#d6c8b2] text-lg leading-none transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:border-ink group-open:bg-ink group-open:text-white">+</span>
-                </summary>
-                <p className="px-5 pb-5 text-body">{f.a}</p>
-              </details>
+              <FaqItem key={f.q} q={f.q} a={f.a} open={i === 0} name="packages-faq" n={i + 1} />
             ))}
           </div>
         </section>
         </div>
       </Band>
 
-      <ContactBand />
     </>
   );
 }

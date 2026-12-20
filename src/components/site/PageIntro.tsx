@@ -4,6 +4,7 @@ import { SITE_URL } from "./data";
 import { Divider, TONES, type Tone } from "./Band";
 import { FadeUp, HeroParallax, RiseLine } from "@/components/motion";
 import { HeroFade, ScrollMarquee } from "@/components/motion/Cinematic";
+import { ChevronRight, House } from "lucide-react";
 
 export type Crumb = { name: string; href: string };
 
@@ -36,16 +37,21 @@ export function JsonLd({ data }: { data: object | object[] }) {
 function Breadcrumb({ crumbs, onPhoto }: { crumbs: Crumb[]; onPhoto: boolean }) {
   return (
     <nav aria-label="Breadcrumb" className={`text-sm ${onPhoto ? "text-white/80" : "text-soft"}`}>
-      <ol className="flex flex-wrap gap-1.5">
-        <li>
-          <Link href="/" className="hover:underline">Home</Link> /
+      <ol className="flex flex-wrap items-center gap-1.5">
+        <li className="flex items-center gap-1.5">
+          <Link href="/" className="inline-flex items-center gap-1.5 hover:underline">
+            <House aria-hidden="true" className="size-3.5" strokeWidth={2} />
+            Home
+          </Link>
+          <ChevronRight aria-hidden="true" className="size-3.5 opacity-60" />
         </li>
         {crumbs.map((c, i) =>
           i === crumbs.length - 1 ? (
-            <li key={c.href} aria-current="page" className={onPhoto ? "text-white" : "text-ink"}>{c.name}</li>
+            <li key={c.href} aria-current="page" className={`max-w-[60vw] truncate font-medium ${onPhoto ? "text-white" : "text-ink"}`}>{c.name}</li>
           ) : (
-            <li key={c.href}>
-              <Link href={c.href} className="hover:underline">{c.name}</Link> /
+            <li key={c.href} className="flex items-center gap-1.5">
+              <Link href={c.href} className="hover:underline">{c.name}</Link>
+              <ChevronRight aria-hidden="true" className="size-3.5 opacity-60" />
             </li>
           ),
         )}
@@ -85,12 +91,14 @@ export default function PageIntro({
 }) {
   if (!image) {
     return (
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 pt-6 pb-10 md:px-6 md:pt-8 md:pb-12">
+      <div className="relative isolate overflow-hidden">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_85%_0%,#fbebd9_0%,transparent_70%)]" />
+      <div className="wrap flex flex-col gap-6 pt-6 pb-10 md:pt-10 md:pb-14">
         <JsonLd data={breadcrumbJsonLd(crumbs)} />
         <Breadcrumb crumbs={crumbs} onPhoto={false} />
-        <header className="flex max-w-[48rem] flex-col gap-3">
-          {eyebrow ? <p className="text-sm font-semibold tracking-[0.06em] text-saffron-deep uppercase">{eyebrow}</p> : null}
-          <h1 className="font-serif text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.06] font-medium tracking-[-0.02em]">
+        <header className="flex max-w-[52rem] flex-col gap-4">
+          {eyebrow ? <p className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.14em] text-saffron-deep uppercase"><span aria-hidden="true" className="h-px w-6 bg-current" />{eyebrow}</p> : null}
+          <h1 className="font-serif text-[clamp(2.5rem,5.4vw,4.25rem)] font-medium tracking-[-0.035em]">
             <RiseLine delay={0.05}>{title}</RiseLine>
           </h1>
           {lead ? (
@@ -101,6 +109,7 @@ export default function PageIntro({
         </header>
         {actions}
         {children}
+      </div>
       </div>
     );
   }
@@ -113,21 +122,24 @@ export default function PageIntro({
           <Image src={image} alt="" fill preload fetchPriority="high" sizes="100vw" className="hp-kenburns object-cover" />
         </HeroParallax>
         <div aria-hidden="true" className="hp-hero-shade absolute inset-0 -z-10" />
-        <div className="mx-auto flex min-h-[560px] max-w-[1200px] flex-col justify-between gap-10 px-5 pt-[116px] pb-[88px] md:min-h-[640px] md:px-6 md:pt-[104px] md:pb-[128px]">
+        <div className="wrap flex min-h-[540px] flex-col justify-between gap-10 pt-[124px] pb-[84px] md:min-h-[min(720px,88svh)] md:pt-[132px] md:pb-[136px]">
           <Breadcrumb crumbs={crumbs} onPhoto />
           <HeroFade>
-            <header className="flex max-w-[50rem] flex-col gap-4">
+            <header className="flex max-w-[56rem] flex-col gap-5">
               {eyebrow ? (
                 <FadeUp className="self-start">
-                  <p className="hp-glass rounded-full px-3.5 py-1.5 text-sm font-medium">{eyebrow}</p>
+                  <p className="hp-glass inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-sm font-medium">
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-saffron-light" />
+                    {eyebrow}
+                  </p>
                 </FadeUp>
               ) : null}
-              <h1 id="page-title" className="font-serif text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.04] font-medium tracking-[-0.025em]">
+              <h1 id="page-title" className="font-serif text-[clamp(2.6rem,6.4vw,5rem)] font-medium tracking-[-0.035em] [text-shadow:0_2px_30px_rgb(0_0_0/0.25)]">
                 <RiseLine delay={0.1}>{title}</RiseLine>
               </h1>
               {lead || actions ? (
                 <FadeUp delay={0.35} className="flex flex-col gap-4">
-                  {lead ? <div className="max-w-[38em] text-lg text-white/90 md:text-[19px]">{lead}</div> : null}
+                  {lead ? <div className="max-w-[38em] text-lg leading-relaxed text-white/90 md:text-xl">{lead}</div> : null}
                   {actions ? <div className="mt-2">{actions}</div> : null}
                 </FadeUp>
               ) : null}

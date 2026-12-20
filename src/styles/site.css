@@ -21,38 +21,47 @@
   /* "serif" is the display/heading role; it is now the same grotesk, set bold (see the end of this file). */
   --font-serif: var(--font-main), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: var(--font-main), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Soft, layered shadows for cards and panels. */
+  --shadow-soft: 0 1px 2px rgb(27 26 23 / 0.04), 0 10px 30px -14px rgb(27 26 23 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(27 26 23 / 0.04), 0 28px 50px -24px rgb(27 26 23 / 0.32);
 }
 
-/* Rotating place name in the hero headline (pure CSS, no JavaScript).
-   The names are drawn by ::before, so the heading's real text stays "Your Odisha trip…"
-   for search engines and screen readers (the span holds a visually hidden "Odisha"). */
-.hp-words {
-  position: relative;
-  display: inline-block;
-  height: 1.08em;
-  overflow: hidden;
-  vertical-align: bottom;
-}
-.hp-words::before {
-  content: "Puri\A Konark\A Chilika\A Gangasagar\A Puri";
-  display: block;
-  white-space: pre;
-  line-height: 1.08em;
-  animation: hp-words 10s cubic-bezier(0.7, 0, 0.2, 1) infinite;
-}
-@keyframes hp-words {
-  0%, 20% { transform: translateY(0); }
-  25%, 45% { transform: translateY(-1.08em); }
-  50%, 70% { transform: translateY(-2.16em); }
-  75%, 95% { transform: translateY(-3.24em); }
-  100% { transform: translateY(-4.32em); }
+/* ── Layout ─────────────────────────────────────────────────────────────────
+   `wrap`: the page column. Wide on large screens (1360px), with side margins that grow with the screen. */
+@utility wrap {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) { padding-inline: 2rem; }
+  @media (width >= 64rem) { padding-inline: 3rem; }
 }
 
-.hp-pulse { animation: hp-pulse 1.6s ease-out infinite; }
-@keyframes hp-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0.7); }
-  100% { box-shadow: 0 0 0 10px rgb(74 222 128 / 0); }
+/* Section headings: one size everywhere. */
+@utility h-section {
+  font-size: clamp(2rem, 1.35rem + 2.1vw, 3rem);
+  line-height: 1.06;
 }
+
+/* Dark sections float as rounded panels on the cream page. */
+@utility panel {
+  margin-inline: 0.5rem;
+  border-radius: 28px;
+  @media (width >= 40rem) { margin-inline: 0.75rem; }
+  @media (width >= 64rem) { margin-inline: 1rem; border-radius: 40px; }
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────────── */
+.site {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  line-height: 1.6;
+}
+.site :is(h1, h2, h3) { text-wrap-style: balance; }
+.site p { text-wrap-style: pretty; }
+.site h1 { line-height: 1.02; }
 
 
 .hp-glass {
@@ -63,11 +72,11 @@
 }
 
 /* Hover lift and photo zoom: transform only, so they never trigger layout. */
-.hp-lift { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+.hp-lift { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease; }
 @media (hover: hover) {
-  .hp-lift:hover { transform: translateY(-6px); box-shadow: 0 18px 40px -18px rgb(27 26 23 / 0.35); }
-  .hp-zoom img { transition: transform 0.6s ease; }
-  .hp-zoom:hover img { transform: scale(1.05); }
+  .hp-lift:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
+  .hp-zoom img { transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .hp-zoom:hover img { transform: scale(1.06); }
 }
 
 /* Visible keyboard focus everywhere on the public site. */
@@ -86,7 +95,11 @@
   background: transparent;
   border-color: transparent;
   color: #fff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
+.site[data-home] .site-header .hdr-phone,
+.site:has(.hp-photo-top) .site-header .hdr-phone { border-color: rgb(255 255 255 / 0.35); }
 .site:has(.hp-photo-top) .site-header .hdr-cta,
 .site[data-home] .site-header .hdr-cta { background: #fff; color: var(--color-ink); }
 .site:has(.hp-photo-top) .site-header .logo-on-cream,
@@ -100,7 +113,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-words::before, .hp-pulse { animation: none; }
   .hp-lift, .hp-zoom img { transition: none; }
 }
 
@@ -232,3 +244,56 @@ html.lenis { scroll-behavior: auto !important; }
 .hp-acc::details-content { height: 0; overflow: clip; transition: height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), content-visibility 0.35s allow-discrete; }
 .hp-acc[open]::details-content { height: auto; }
 @media (prefers-reduced-motion: reduce) { .hp-acc::details-content { transition: none; } }
+
+/* ── Motion without JavaScript ───────────────────────────────────────────────
+   Everything here is pure CSS. Content is always painted at first load (nothing waits for a script),
+   scroll effects use scroll-driven animations where the browser supports them and are simply still
+   elsewhere, and "reduce motion" switches all of it off. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Page-load entrance: text settles into place. Never hidden, so the first paint is complete. */
+  .hp-settle { animation: hp-settle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+  .hp-fade-up { animation: hp-fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+  @keyframes hp-settle { from { transform: translateY(0.22em); } }
+  @keyframes hp-fade-up { from { opacity: 0.35; transform: translateY(16px); } }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Hero photo drifts and slowly zooms as the page scrolls. */
+    .hp-parallax-hero { animation: hp-parallax-hero linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    @keyframes hp-parallax-hero { from { transform: translateY(0) scale(1.04); } to { transform: translateY(22%) scale(1.16); } }
+
+    /* Hero text drifts up and fades as the next section takes over. */
+    .hp-hero-fade { animation: hp-hero-fade linear both; animation-timeline: scroll(root); animation-range: 0 520px; }
+    @keyframes hp-hero-fade { to { opacity: 0; transform: translateY(-90px); } }
+
+    /* Photos drift gently inside their frame. */
+    .hp-parallax { animation: hp-parallax linear both; animation-timeline: view(); }
+    @keyframes hp-parallax { from { transform: translateY(-5%) scale(1.12); } to { transform: translateY(5%) scale(1.12); } }
+
+    /* A statement whose words light up one by one (each word sets its own --a/--b range). */
+    .hp-words-lit { view-timeline: --lit block; }
+    .hp-words-lit > span > span { animation: hp-lit linear both; animation-timeline: --lit; animation-range: cover var(--a) cover var(--b); }
+    @keyframes hp-lit { from { opacity: 0.18; } to { opacity: 1; } }
+
+    /* Huge words sliding past in opposite directions. */
+    .hp-marquee { view-timeline: --mq block; }
+    .hp-marquee-row { animation: hp-mq-a linear both; animation-timeline: --mq; }
+    .hp-marquee-row + .hp-marquee-row { animation-name: hp-mq-b; }
+    @keyframes hp-mq-a { from { translate: -5%; } to { translate: -45%; } }
+    @keyframes hp-mq-b { from { translate: -50%; } to { translate: -10%; } }
+
+    /* "How it works" road: draws itself, a car drives along it and the stops pop up. */
+    .hp-road { view-timeline: --road block; }
+    .hp-road-draw { stroke-dasharray: 1 1; animation: hp-road-draw linear both; animation-timeline: --road; animation-range: cover 15% cover 55%; }
+    @keyframes hp-road-draw { from { stroke-dashoffset: 0.98; } to { stroke-dashoffset: 0; } }
+    .hp-road-car { offset-rotate: auto; animation: hp-road-car linear both; animation-timeline: --road; animation-range: cover 15% cover 55%; }
+    @keyframes hp-road-car { from { offset-distance: 2%; } to { offset-distance: 100%; } }
+    .hp-road-stop { transform-box: fill-box; transform-origin: center; animation: hp-road-stop linear both; animation-timeline: --road; }
+    @keyframes hp-road-stop { from { opacity: 0.25; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+    .hp-road-line { animation: hp-road-line linear both; animation-timeline: view(); animation-range: entry 30% cover 60%; transform-origin: top; }
+    @keyframes hp-road-line { from { transform: scaleY(0); } }
+  }
+}
+/* Without scroll-driven animations the car waits at the end of the road. */
+.hp-road-car { offset-distance: 100%; }
