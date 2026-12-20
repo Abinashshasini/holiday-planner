@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/packages", label: "Tour packages" },
   { href: "/gangasagar-mela-2027", label: "Gangasagar Mela 2027" },
   { href: "/car-booking", label: "Car rental" },
+  { href: "/hotel-booking", label: "Hotel booking" },
   { href: "/destinations", label: "Destinations" },
   { href: "/blog", label: "Travel blog" },
   { href: "/about", label: "About us" },

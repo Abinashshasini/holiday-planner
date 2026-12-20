@@ -6,9 +6,8 @@ import { PHONE_DISPLAY, SITE_NAME, telLink, whatsappLink } from "./data";
 
 const NAV = [
   { href: "/packages", label: "Tour packages" },
-  { href: "/destinations", label: "Destinations" },
   { href: "/car-booking", label: "Car rental" },
-  { href: "/gangasagar-mela-2027", label: "Gangasagar Mela" },
+  { href: "/hotel-booking", label: "Hotel booking" },
   { href: "/about", label: "About us" },
 ];
 
@@ -34,7 +33,7 @@ export default function SiteHeader() {
         </Link>
         <nav
           aria-label="Main"
-          className="order-last -mx-1 flex w-full gap-6 overflow-x-auto px-1 pb-1 text-[15px] font-medium [scrollbar-width:none] lg:order-none lg:w-auto lg:min-w-0 lg:flex-1 lg:gap-8 lg:pb-0"
+          className="order-last -mx-1 flex w-full justify-between gap-3 overflow-x-auto px-1 pb-1 text-[13.5px] font-medium sm:justify-start sm:gap-6 sm:text-[15px] [scrollbar-width:none] lg:order-none lg:w-auto lg:min-w-0 lg:flex-1 lg:gap-8 lg:pb-0"
         >
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="hp-underline whitespace-nowrap py-2 opacity-90 hover:opacity-100">

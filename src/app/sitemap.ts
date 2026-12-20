@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/bn/gangasagar-mela-2027", priority: 0.8, changeFreq: "weekly" as const },
     { path: "/destinations", priority: 0.9, changeFreq: "weekly" as const },
     { path: "/car-booking", priority: 0.9, changeFreq: "weekly" as const },
+    { path: "/hotel-booking", priority: 0.8, changeFreq: "monthly" as const },
     { path: "/blog", priority: 0.8, changeFreq: "weekly" as const },
     { path: "/about", priority: 0.7, changeFreq: "monthly" as const },
     { path: "/contact", priority: 0.7, changeFreq: "monthly" as const },
