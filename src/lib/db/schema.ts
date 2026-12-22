@@ -3,7 +3,7 @@
 // Row Level Security is on for every table with no policies: only the server (DATABASE_URL) can read or write.
 
 import { sql } from "drizzle-orm";
-import { check, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /**
  * A visitor who left their name and number: in the pop-up before tapping WhatsApp or Call, or in the
@@ -43,7 +43,8 @@ export const websiteLeads = pgTable(
     // "rfi" (Plan my trip section), "google_form" / "meta_form" (lead form inside a Google or Meta ad).
     trigger: text("trigger"),
     email: text("email"),
-    // The ad platform's own lead id (Google lead_id, Meta leadgen id), so a resent lead isn't counted twice.
+    // The ad platform's own lead id ("google:<lead_id>", "meta:<leadgen id>"), so a resent lead isn't counted twice.
+    // Unique, so two deliveries of the same lead at the same moment can't both be saved.
     externalId: text("external_id"),
     // Optional trip details from the trip form. Kept from earlier visits when a later tap doesn't include them.
     travelMonth: text("travel_month"),
@@ -56,7 +57,7 @@ export const websiteLeads = pgTable(
   (t) => [
     index("website_leads_created_idx").on(t.createdAt),
     index("website_leads_phone_idx").on(t.phoneE164, t.lastTapAt),
-    index("website_leads_external_idx").on(t.externalId),
+    uniqueIndex("website_leads_external_key").on(t.externalId),
     check("website_leads_kind_check", sql`${t.kind} in ('whatsapp', 'call', 'form')`),
     check("website_leads_trigger_check", sql`${t.trigger} is null or ${t.trigger} in ('tap', 'timer', 'exit', 'rfi', 'google_form', 'meta_form')`),
   ],

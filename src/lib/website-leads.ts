@@ -77,10 +77,10 @@ export async function saveWebsiteLead(db: Db, raw: WebsiteLeadInput, now = new D
   if (!phoneE164) throw new WebsiteLeadError("Enter a valid 10-digit Indian mobile number");
 
   // An ad platform resending the same lead (same lead id): nothing to do.
-  if (rest.externalId) {
-    const [same] = await db.select().from(websiteLeads).where(eq(websiteLeads.externalId, rest.externalId)).limit(1);
-    if (same) return { kind: "duplicate", lead: same };
-  }
+  const { externalId } = rest;
+  const sameLead = async () => (externalId ? (await db.select().from(websiteLeads).where(eq(websiteLeads.externalId, externalId)).limit(1))[0] : undefined);
+  const first = await sameLead();
+  if (first) return { kind: "duplicate", lead: first };
 
   const [known] = await db.select().from(websiteLeads).where(eq(websiteLeads.phoneE164, phoneE164)).orderBy(desc(websiteLeads.createdAt)).limit(1);
   if (known) {
@@ -111,15 +111,36 @@ export async function saveWebsiteLead(db: Db, raw: WebsiteLeadInput, now = new D
             }
           : {}),
       })
-      .where(eq(websiteLeads.id, known.id))
-      .returning();
-    return { kind: "repeat", lead };
+      // Same lead delivered twice at once: only the first delivery may update the row (the second waits
+      // for the row lock, then sees the lead id already there and updates nothing).
+      .where(and(eq(websiteLeads.id, known.id), externalId ? sql`${websiteLeads.externalId} is distinct from ${externalId}` : undefined))
+      .returning()
+      .catch((err: unknown) => (isUniqueViolation(err) ? [] : Promise.reject(err)));
+    if (lead) return { kind: "repeat", lead };
+    const dup = await sameLead();
+    if (dup) return { kind: "duplicate", lead: dup };
+    throw new Error("Lead update matched no row");
   }
-  const [lead] = await db
-    .insert(websiteLeads)
-    .values({ ...rest, trigger: rest.trigger ?? "tap", phoneE164, createdAt: now, lastTapAt: now })
-    .returning();
-  return { kind: "new", lead };
+  try {
+    const [lead] = await db
+      .insert(websiteLeads)
+      .values({ ...rest, trigger: rest.trigger ?? "tap", phoneE164, createdAt: now, lastTapAt: now })
+      .returning();
+    return { kind: "new", lead };
+  } catch (err) {
+    // Same lead delivered twice at once: the unique external_id index lets only one insert through.
+    const dup = isUniqueViolation(err) ? await sameLead() : undefined;
+    if (dup) return { kind: "duplicate", lead: dup };
+    throw err;
+  }
+}
+
+/** Postgres "unique_violation" (23505), whether the driver error is thrown as is or wrapped by Drizzle. */
+function isUniqueViolation(err: unknown): boolean {
+  for (let e = err, i = 0; e && typeof e === "object" && i < 3; e = (e as { cause?: unknown }).cause, i++) {
+    if ((e as { code?: unknown }).code === "23505") return true;
+  }
+  return false;
 }
 
 /** A lead object that was NOT saved (database down), so the Telegram alert can still go out. */

@@ -99,6 +99,32 @@ describe("website leads", () => {
     expect(meta.total + google.total + other).toBeGreaterThanOrEqual(all);
   });
 
+  it("saves a lead delivered twice at the same moment only once", async () => {
+    const T = new Date(NOW.getTime() - 120 * 86_400_000);
+    const meta = { kind: "form" as const, name: "Tara", phone: "+91 77777 00002", trigger: "meta_form" as const, externalId: "meta:555" };
+    const a = await Promise.all([saveWebsiteLead(db, meta, T), saveWebsiteLead(db, meta, T), saveWebsiteLead(db, meta, T)]);
+    expect(a.map((r) => r.kind).sort()).toEqual(["duplicate", "duplicate", "new"]);
+    expect((await listWebsiteLeads(db, { q: "7777700002" })).total).toBe(1);
+
+    // The same person then fills in a Google form: one repeat, even if Google delivers it twice at once.
+    const google = { kind: "form" as const, name: "Tara", phone: "7777700002", trigger: "google_form" as const, externalId: "google:777" };
+    const b = await Promise.all([saveWebsiteLead(db, google, T), saveWebsiteLead(db, google, T)]);
+    expect(b.map((r) => r.kind).sort()).toEqual(["duplicate", "repeat"]);
+    const [row] = (await listWebsiteLeads(db, { q: "7777700002" })).rows;
+    expect(row).toMatchObject({ repeatCount: 1, externalId: "google:777", trigger: "google_form" });
+  });
+
+  it("treats a different lead from the same number as a repeat, not a duplicate", async () => {
+    const T = new Date(NOW.getTime() - 120 * 86_400_000);
+    const base = { kind: "form" as const, name: "Uma", phone: "7777700003", trigger: "meta_form" as const };
+    expect((await saveWebsiteLead(db, { ...base, externalId: "meta:1" }, T)).kind).toBe("new");
+    expect((await saveWebsiteLead(db, { ...base, externalId: "meta:2" }, T)).kind).toBe("repeat");
+    expect((await saveWebsiteLead(db, { ...base, externalId: "meta:2" }, T)).kind).toBe("duplicate");
+    expect((await saveWebsiteLead(db, { kind: "whatsapp", name: "Uma", phone: "7777700003" }, T)).kind).toBe("repeat");
+    // Google and Meta ids never collide: same number "1", different platforms.
+    expect((await saveWebsiteLead(db, { ...base, trigger: "google_form", externalId: "google:1" }, T)).kind).toBe("repeat");
+  });
+
   it("builds an unsaved lead with every field present", () => {
     const l = unsavedLead({ kind: "form", name: "X", phoneE164: "+919000000000", email: "x@y.z" });
     expect(l.id).toBe("unsaved");

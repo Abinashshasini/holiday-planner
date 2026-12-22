@@ -53,6 +53,7 @@ describe("sharing leads with the sales person", () => {
     expect(csv.startsWith("﻿")).toBe(true);
     const [head, row] = csv.slice(1).split("\r\n");
     expect(head).toContain('"Status","Sales notes"');
+    expect(head).toContain('"Keyword","Google click ID"');
     expect(row).toContain('"98611 00021"');
     expect(row).toContain('"Trip form (3-second pop-up)"');
     expect(row).toContain(`"'=HYPERLINK(""x"") ""wheelchair"""`); // formula neutralised, quotes escaped

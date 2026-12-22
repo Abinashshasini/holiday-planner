@@ -88,6 +88,14 @@ const CSV_HEADER = [
   "Page",
   "Status",
   "Sales notes",
+  // For booking tracking: sales fill the two booking columns; the rest come from the ad click
+  // (Google Ads → Goals → Uploads, conversion "Tour booked").
+  "Booking date",
+  "Booking value (Rs)",
+  "Campaign",
+  "Ad group",
+  "Keyword",
+  "Google click ID",
 ];
 
 /** "98611 51591": the 10-digit number, so Excel doesn't read "+91…" as a formula. */
@@ -127,6 +135,12 @@ export function leadsCsv(leads: WebsiteLead[]): string {
       l.page,
       "",
       "",
+      "",
+      "",
+      l.utmCampaign,
+      l.utmContent,
+      l.utmTerm,
+      l.gclid,
     ]
       .map(cell)
       .join(","),

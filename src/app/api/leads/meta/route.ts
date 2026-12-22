@@ -10,7 +10,8 @@ import { sameSecret } from "@/lib/web/secret";
  * "Facebook Lead Ads → Watch new leads" → "HTTP → Make a request" POST to
  * https://holidayplanner.agency/api/leads/meta with header "Authorization: Bearer <META_LEADS_SECRET>"
  * and a JSON body (see metaLeadSchema: leadId, name, phone, email, city, formName, campaignName,
- * adsetName, adName, platform, answers, or Meta's own field_data).
+ * adsetName, adName, platform, answers, or Meta's own field_data). Answers 200 { ok, duplicate },
+ * 400 for a lead that can't be saved (no retry), 503 when the database is down (retry it).
  * Never log names, numbers or bodies here.
  */
 export async function POST(req: NextRequest) {
